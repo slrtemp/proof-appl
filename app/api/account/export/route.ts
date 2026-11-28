@@ -29,7 +29,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Your account export could not be prepared." }, { status: 500 });
   }
 
-  const data = { exportedAt: new Date().toISOString(), email: user.email ?? null, profile, ships, restDays, reminder };
   const format = new URL(request.url).searchParams.get("format");
   if (format === "csv") {
     const rows = [
@@ -46,6 +45,16 @@ export async function GET(request: Request) {
     });
   }
 
+  const { data: projects, error: projectsError } = await supabase
+    .from("projects")
+    .select("id,title,summary,outcome,is_public,is_featured,theme,created_at,updated_at,project_updates(id,body,link,created_at)")
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false });
+  if (projectsError) {
+    console.error("Could not export Proof projects.", projectsError);
+    return NextResponse.json({ error: "Your account export could not be prepared." }, { status: 500 });
+  }
+  const data = { exportedAt: new Date().toISOString(), email: user.email ?? null, profile, ships, restDays, reminder, projects };
   return NextResponse.json(data, {
     headers: {
       "Content-Disposition": `attachment; filename="proof-account-${new Date().toISOString().slice(0, 10)}.json"`,

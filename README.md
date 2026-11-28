@@ -1,6 +1,6 @@
 # Proof
 
-Proof is a Next.js App Router application for logging one thing you shipped each day. It includes a working seeded preview, Supabase email/OAuth auth and Postgres persistence, public builder pages, share-card image generation, and Stripe-powered Pro billing.
+Proof is a Next.js App Router application for logging one thing you shipped each day. It includes Supabase email/OAuth auth and Postgres persistence, public builder pages, share-card image generation, and Stripe-powered Pro billing.
 
 ## Stack
 
@@ -18,12 +18,13 @@ Proof is a Next.js App Router application for logging one thing you shipped each
 3. Copy `.env.example` to `.env.local` and add your Supabase project URL and anon/publishable key. Set `NEXT_PUBLIC_SITE_URL` to your local origin for local billing tests; leave it empty for browser-origin auth redirects.
 4. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000).
 
-The dashboard uses realistic, seeded Alex Morgan demo data when Supabase is not configured. Demo entries are kept in this browser. The app never sends demo entries to a server. Visit `/demo` for the seeded preview; `/alex-morgan` is the sample public profile.
+Signed-out visitors see the landing page and a small illustrative preview. Enter Proof opens sign-in or account creation. The old demo link redirects to that preview; browser-only demo entries are not imported or deleted.
 
 ## Configure Supabase Auth and Postgres
 
 1. Create a Supabase project.
 2. Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It creates the profile/ship/subscription tables, RLS policies, timezone-aware ship/rest-day RPCs, reporting/reminder tables, and the public `avatars` storage bucket with per-user upload rules. For an existing installation, run [`supabase/migrations/20261025_part1_pro_billing.sql`](./supabase/migrations/20261025_part1_pro_billing.sql) and then [`supabase/migrations/20261025_part2_trust_timezone.sql`](./supabase/migrations/20261025_part2_trust_timezone.sql).
+   Run [`supabase/migrations/20261128_project_stories.sql`](./supabase/migrations/20261128_project_stories.sql) after the Pro billing migration to add private-by-default projects and updates.
 3. Add the project URL and anon/publishable key to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 4. Add the service role key to `SUPABASE_SERVICE_ROLE_KEY`. Keep this key server-only; never prefix it with `NEXT_PUBLIC_`.
 5. Configure Auth redirects as described in [Auth setup](#auth-setup). The canonical production origin is `https://www.tryproof.net`; the apex host permanently redirects to it.
@@ -66,7 +67,8 @@ Checkout and the billing portal require an authenticated Supabase user. A past-d
 - Share cards use the included Proof theme by default. Pro accounts can select the mono/grid themes and remove Proof branding with the card controls.
 - Review the generated [`/privacy`](./app/privacy/page.tsx), [`/terms`](./app/terms/page.tsx), and [`/support`](./app/support/page.tsx) content with qualified counsel and replace the support contact address before production.
 - The Proof Tree grows category-colored leaves from the shipping log and appears on the dashboard and public profile. Pro adds a monthly canopy report with month-over-month growth, strongest work lane, and next milestone alongside 30, 90, and 365-day shipping analytics, builder XP, levels, and milestone badges. Analytics do not track profile visitors.
-- Demo data is generated for the preview and not written to Supabase. A signed-in account starts with its own database-backed log.
+- A signed-in account starts with its own database-backed log; the landing-page example is illustrative, not an account.
+- Projects and updates are separate from daily ships. Publishing exposes the project and all its updates on a public profile. Pro members can feature projects, choose presentation styles, and print or save a project as a PDF; exports can include private work.
 
 ### Optional email reminders
 
@@ -77,7 +79,7 @@ Checkout and the billing portal require an authenticated Supabase user. A past-d
 
 ### Account data controls
 
-Signed-in users can export profile data and ships as JSON or CSV, and request account deletion from Settings. Deletion cancels an associated Stripe subscription before removing the Stripe customer, avatar files, and Supabase Auth account (related profile/log data cascade). Verify billing and retention requirements before enabling this workflow in production.
+Signed-in users can export account data, including projects and updates, as JSON or export ships as CSV, and request account deletion from Settings. Deletion cancels an associated Stripe subscription before removing the Stripe customer, avatar files, and Supabase Auth account (related profile/log data cascade). Verify billing and retention requirements before enabling this workflow in production.
 
 ## Check the app
 

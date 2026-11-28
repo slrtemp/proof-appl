@@ -4,30 +4,25 @@ import { ArrowLeft, LockKeyhole, TrendingUp } from "lucide-react";
 
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { AppShell } from "@/components/app-shell";
-import { DEMO_SHIPS } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import type { Ship } from "@/lib/types";
 import { getUserSubscription, hasProAccess } from "@/lib/billing";
 
 export default async function AnalyticsPage() {
   const supabase = await createClient();
-  let ships = DEMO_SHIPS;
-  let isPro = false;
-
-  if (supabase) {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) redirect("/login");
-    const [{ data: accountShips, error: shipsError }, subscription] = await Promise.all([
-      supabase.from("ships").select("id,user_id,body,category,link,shipped_on,created_at").eq("user_id", user.id).order("shipped_on", { ascending: false }).limit(1000),
-      getUserSubscription(user.id),
-    ]);
-    if (shipsError) {
-      console.error("Could not load Proof analytics.", shipsError);
-      throw new Error("Could not load analytics.");
-    }
-    isPro = hasProAccess(subscription);
-    ships = (accountShips ?? []) as Ship[];
+  if (!supabase) redirect("/login?error=auth-not-configured");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const [{ data: accountShips, error: shipsError }, subscription] = await Promise.all([
+    supabase.from("ships").select("id,user_id,body,category,link,shipped_on,created_at").eq("user_id", user.id).order("shipped_on", { ascending: false }).limit(1000),
+    getUserSubscription(user.id),
+  ]);
+  if (shipsError) {
+    console.error("Could not load Proof analytics.", shipsError);
+    throw new Error("Could not load analytics.");
   }
+  const isPro = hasProAccess(subscription);
+  const ships = (accountShips ?? []) as Ship[];
 
   const today = new Date().toISOString().slice(0, 10);
   const dailyCounts = Array.from({ length: 30 }, (_, index) => {

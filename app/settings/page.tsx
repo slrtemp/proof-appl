@@ -3,24 +3,13 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/app-shell";
 import { SettingsForm } from "@/components/settings-form";
-import { DEMO_PROFILE } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { getBillingNotice, getUserSubscription, hasProAccess, needsBillingPortal } from "@/lib/billing";
 import { ReminderSettings } from "@/components/reminder-settings";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
-  if (!supabase) {
-    return (
-      <AppShell>
-        <main className="mx-auto max-w-[760px] px-5 py-10 sm:px-8">
-          <SettingsHeading />
-          <SettingsForm initial={{ id: null, username: DEMO_PROFILE.username, fullName: DEMO_PROFILE.full_name, tagline: DEMO_PROFILE.tagline, bio: DEMO_PROFILE.bio, location: DEMO_PROFILE.location, website: DEMO_PROFILE.website ?? "", avatarUrl: DEMO_PROFILE.avatar_url, email: "", isPro: false }} />
-          <p className="mt-4 text-center text-xs text-muted">Demo settings save to this browser. <Link className="text-foreground underline underline-offset-4" href="/login">Sign in</Link> to keep settings with your account.</p>
-        </main>
-      </AppShell>
-    );
-  }
+  if (!supabase) redirect("/login?error=auth-not-configured");
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");

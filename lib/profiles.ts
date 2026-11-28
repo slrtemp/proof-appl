@@ -1,14 +1,9 @@
 import { cache } from "react";
 
-import { DEMO_PROFILE, DEMO_SHIPS } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Ship } from "@/lib/types";
 
 export const getPublicProfile = cache(async (username: string): Promise<{ profile: Profile; ships: Ship[]; restDays: string[] } | null> => {
-  if (username.toLowerCase() === DEMO_PROFILE.username) {
-    return { profile: DEMO_PROFILE, ships: DEMO_SHIPS, restDays: [] };
-  }
-
   const supabase = await createClient();
   if (!supabase) return null;
   const { data: profile, error: profileError } = await supabase

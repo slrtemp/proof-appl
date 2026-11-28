@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .project-story-editorial { border-radius: 2px; padding-block: clamp(36px, 7vw, 80px); }
+  .project-story-editorial h1 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+  .project-story-editorial section { border-color: #b6b0d244; }
+  .project-story-contrast { border-left: 5px solid #a7f3d0; }
+  .project-story-contrast h1 { max-width: 13ch; text-transform: uppercase; letter-spacing: -.035em; }
+  .project-story-contrast section > h2 { color: #a7f3d0; }
+  .portfolio-document { padding: clamp(24px, 6vw, 64px); border: 1px solid #e4e4e7; background: #fff; color: #18181b; }
+  .portfolio-overline { color: #5b62a6; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+  .portfolio-document h1 { margin-top: 20px; font-size: clamp(36px, 6vw, 58px); font-weight: 650; line-height: 1.05; overflow-wrap: anywhere; }
+  .portfolio-summary { margin-top: 20px; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .portfolio-document section { margin-top: 40px; border-top: 1px solid #dedee4; padding-top: 24px; }
+  .portfolio-document h2 { margin-bottom: 16px; font-size: 19px; font-weight: 650; }
+  .portfolio-document section p { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .portfolio-document li { margin-top: 22px; break-inside: avoid; }
+  .portfolio-document time { color: #686873; font-size: 11px; }
+  .portfolio-document a { color: #454c9b; font-size: 12px; overflow-wrap: anywhere; }
+  @media print {
+    :root:has(.portfolio-export) { color-scheme: light; background: white; }
+    body:has(.portfolio-export) { background: white; color: #18181b; }
+    .portfolio-export { max-width: none; padding: 0; }
+    .portfolio-export-controls { display: none; }
+    .portfolio-document { border: 0; padding: 0; }
+  }
+}
+
 :root {
   color-scheme: dark;
   font-synthesis: none;

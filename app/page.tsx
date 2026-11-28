@@ -49,8 +49,7 @@ export default async function HomePage() {
         <AppShell>
           <Dashboard
             billingNotice={getBillingNotice(typedSubscription)}
-            demoMode={false}
-            demoProfile={{ ...(profile as Profile), is_pro: isPro }}
+            profile={{ ...(profile as Profile), is_pro: isPro }}
             goal={reminder?.goal ?? ""}
             hasBilling={needsBillingPortal(typedSubscription)}
             initialShips={(ships ?? []) as Ship[]}

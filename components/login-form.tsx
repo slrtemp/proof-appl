@@ -97,7 +97,7 @@ export function LoginForm({ errorCode, nextPath = "/" }: { errorCode?: string; n
       </form>
       {error && <p className="mt-3 text-xs text-red-300" role="alert">{error}</p>}
       {message && <p className="mt-3 text-xs text-emerald-200" role="status">{message}</p>}
-      <p className="mt-5 text-center text-[11px] leading-5 text-muted">Demo first? <Link className="text-foreground underline decoration-white/20 underline-offset-4 hover:decoration-white/60" href="/">Explore the live preview</Link></p>
+      <p className="mt-5 text-center text-[11px] leading-5 text-muted"><Link className="text-foreground underline decoration-white/20 underline-offset-4 hover:decoration-white/60" href="/welcome#preview">See a glimpse of Proof</Link></p>
     </div>
   );
 }

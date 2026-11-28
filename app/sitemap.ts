@@ -12,7 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${origin}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${origin}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${origin}/support`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${origin}/alex-morgan`, changeFrequency: "weekly", priority: 0.6 },
   ];
   const supabase = await createClient();
   if (!supabase) return urls;

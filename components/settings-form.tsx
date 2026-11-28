@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
 type SettingsValues = {
-  id: string | null;
+  id: string;
   username: string;
   fullName: string;
   tagline: string;
@@ -41,31 +41,12 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
     return () => URL.revokeObjectURL(avatarPreview);
   }, [avatarPreview]);
 
-  useEffect(() => {
-    if (initial.id) return;
-    try {
-      const stored = window.localStorage.getItem("proof-demo-profile-v1");
-      if (!stored) return;
-      const profile = JSON.parse(stored) as { username?: unknown; fullName?: unknown; tagline?: unknown; bio?: unknown; location?: unknown; website?: unknown; isPublic?: unknown };
-      setValues((current) => ({
-        ...current,
-        username: typeof profile.username === "string" ? profile.username : current.username,
-        fullName: typeof profile.fullName === "string" ? profile.fullName : current.fullName,
-        tagline: typeof profile.tagline === "string" ? profile.tagline : current.tagline,
-        bio: typeof profile.bio === "string" ? profile.bio : current.bio,
-        location: typeof profile.location === "string" ? profile.location : current.location,
-        website: typeof profile.website === "string" ? profile.website : current.website,
-        isPublic: typeof profile.isPublic === "boolean" ? profile.isPublic : current.isPublic,
-      }));
-    } catch (loadError) {
-      console.error("Could not load Proof demo settings.", loadError);
-      setError("Saved demo settings could not be loaded.");
-    }
-  }, [initial.id]);
-
   async function signOut() {
     const supabase = createClient();
-    if (!supabase) return;
+    if (!supabase) {
+      setError("Sign-in is not configured.");
+      return;
+    }
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) {
       setError(signOutError.message);
@@ -134,40 +115,29 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
     const supabase = createClient();
     try {
       let avatarUrl = values.avatarUrl;
-      if (supabase && values.id) {
-        if (avatarFile) {
-          const { error: uploadError } = await supabase.storage.from("avatars").upload(`${values.id}/avatar`, avatarFile, {
-            cacheControl: "3600",
-            contentType: avatarFile.type,
-            upsert: true,
-          });
-          if (uploadError) throw new Error(`Profile photo could not be uploaded: ${uploadError.message}`);
-          avatarUrl = `${supabase.storage.from("avatars").getPublicUrl(`${values.id}/avatar`).data.publicUrl}?v=${Date.now()}`;
-        }
-
-        const { error: saveError } = await supabase.from("profiles").update({
-          username,
-          full_name: values.fullName.trim(),
-          tagline: values.tagline.trim(),
-          bio: values.bio.trim(),
-          location: values.location.trim(),
-          website,
-          avatar_url: avatarUrl,
-          is_public: values.isPublic ?? true,
-        }).eq("id", values.id);
-        if (saveError) throw new Error(saveError.code === "23505" ? "That username is already taken." : saveError.message);
-        setAvatarFile(null);
-      } else {
-        window.localStorage.setItem("proof-demo-profile-v1", JSON.stringify({
-          username,
-          fullName: values.fullName.trim(),
-          tagline: values.tagline.trim(),
-          bio: values.bio.trim(),
-          location: values.location.trim(),
-          website,
-          isPublic: values.isPublic ?? true,
-        }));
+      if (!supabase) throw new Error("Sign-in is not configured.");
+      if (avatarFile) {
+        const { error: uploadError } = await supabase.storage.from("avatars").upload(`${values.id}/avatar`, avatarFile, {
+          cacheControl: "3600",
+          contentType: avatarFile.type,
+          upsert: true,
+        });
+        if (uploadError) throw new Error(`Profile photo could not be uploaded: ${uploadError.message}`);
+        avatarUrl = `${supabase.storage.from("avatars").getPublicUrl(`${values.id}/avatar`).data.publicUrl}?v=${Date.now()}`;
       }
+
+      const { error: saveError } = await supabase.from("profiles").update({
+        username,
+        full_name: values.fullName.trim(),
+        tagline: values.tagline.trim(),
+        bio: values.bio.trim(),
+        location: values.location.trim(),
+        website,
+        avatar_url: avatarUrl,
+        is_public: values.isPublic ?? true,
+      }).eq("id", values.id);
+      if (saveError) throw new Error(saveError.code === "23505" ? "That username is already taken." : saveError.message);
+      setAvatarFile(null);
       setValues((current) => ({
         ...current,
         username,
@@ -205,11 +175,11 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Profile photo</p>
-              <p className="mt-1 text-xs leading-5 text-muted">{initial.id ? "JPG, PNG, or WebP · up to 5 MB" : "Sign in to add a profile photo."}</p>
-              {initial.id && <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-white/[0.1] px-3 text-xs font-medium transition-colors hover:bg-white/[0.04]">
+              <p className="mt-1 text-xs leading-5 text-muted">JPG, PNG, or WebP · up to 5 MB</p>
+              <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-white/[0.1] px-3 text-xs font-medium transition-colors hover:bg-white/[0.04]">
                 <Camera size={14} />{avatarFile ? "Choose a different photo" : "Choose photo"}
                 <input accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={selectAvatar} type="file" />
-              </label>}
+              </label>
               {avatarFile && <p className="mt-1 truncate text-[11px] text-muted">{avatarFile.name}</p>}
             </div>
           </div>
@@ -243,7 +213,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
       <section className="scroll-mt-24 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-6" id="plan">
         <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Plan & account</p>
         <h2 className="mt-1 text-lg font-medium tracking-[-0.04em]">Your account.</h2>
-        <p className="mt-4 text-xs text-muted">Signed in as <span className="text-foreground">{values.email || "Demo builder"}</span></p>
+        <p className="mt-4 text-xs text-muted">Signed in{values.email && <> as <span className="text-foreground">{values.email}</span></>}</p>
         {initial.billingNotice && <p className="mt-3 rounded-control border border-amber-200/10 bg-amber-200/[0.04] p-3 text-xs leading-5 text-muted" role="status">{initial.billingNotice}</p>}
         <div className="mt-5 border-t border-white/[0.08] pt-5">
           <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{values.isPro ? "Proof Pro" : values.hasBilling ? "Proof Pro · payment needed" : "Proof Free"}</p><p className="mt-1 text-xs text-muted">{values.isPro ? "Your Pro features are active." : values.hasBilling ? "Manage your existing subscription." : "The essentials, always free."}</p></div><span className="rounded-full border border-white/[0.1] px-2.5 py-1 text-[10px] text-muted">{values.isPro ? "ACTIVE" : values.hasBilling ? "ACTION NEEDED" : "FREE"}</span></div>
@@ -251,11 +221,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
             <>
               <p className="mb-3 max-w-xl text-xs leading-5 text-muted">Pro adds 30/90/365-day analytics, builder XP and levels, a monthly canopy report, extra share-card themes, and optional removal of Proof branding.</p>
               <Link className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-[#7476ff]" href="/pricing">Get Pro <ArrowUpRight size={14} /></Link>
-              {!values.id && <p className="mt-2 text-[10px] text-muted">Demo billing requires an account.</p>}
             </>
           )}
-          {values.id && <Button className="ml-2" onClick={signOut} type="button" variant="ghost"><LogOut size={14} />Sign out</Button>}
-          {values.id && <AccountActions />}
+          <Button className="ml-2" onClick={signOut} type="button" variant="ghost"><LogOut size={14} />Sign out</Button>
+          <AccountActions />
         </div>
       </section>
     </div>

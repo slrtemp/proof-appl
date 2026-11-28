@@ -4,10 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function ProfileTabPage() {
   const supabase = await createClient();
-  if (!supabase) redirect("/alex-morgan");
+  if (!supabase) redirect("/login?error=auth-not-configured");
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/alex-morgan");
+  if (!user) redirect("/login");
 
   const { data: profile, error } = await supabase
     .from("profiles")

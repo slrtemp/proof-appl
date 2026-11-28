@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Award, BarChart3, Check, Palette, Sparkles, TreePine } from "lucide-react";
+import { Award, BarChart3, Check, FileDown, Palette, Sparkles, Star, TreePine } from "lucide-react";
 
 import { PortalButton } from "@/components/billing-button";
 import { ProWaitlist } from "@/components/pro-waitlist";
 import { Button } from "@/components/ui/button";
 
 const proFeatures = [
+  { icon: <Star size={16} />, title: "Featured projects", description: "Put your strongest public projects front and center." },
+  { icon: <Palette size={16} />, title: "Portfolio presentation styles", description: "Give your project stories a distinctive look." },
+  { icon: <FileDown size={16} />, title: "Printable project portfolio", description: "Save a project and its updates as a PDF through your browser." },
   { icon: <BarChart3 size={16} />, title: "Premium shipping analytics", description: "Compare 30, 90, and 365-day trends, track consistency and weekly pace, explore category and weekday patterns, and export your history." },
   { icon: <Award size={16} />, title: "Builder levels & milestones", description: "Earn XP and unlock badges as your body of work grows." },
   { icon: <TreePine size={16} />, title: "Proof Tree canopy report", description: "See month-over-month growth, your strongest work lane, and the next milestone taking shape." },
@@ -62,7 +65,7 @@ export function PricingPlans({
             : isPro
               ? <p className="mt-6 min-h-11 py-3 text-center text-xs text-muted">Free essentials are always included.</p>
               : <Link className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-control border border-white/[0.1] text-sm font-medium transition-colors hover:bg-white/[0.04]" href="/login">Start free</Link>}
-          <ul className="mt-7 space-y-3 text-xs text-muted">{["Daily shipping log", "Growing Proof tree", "Public profile", "Share cards"].map((feature) => <li className="flex items-center gap-2.5" key={feature}><Check className="text-foreground" size={14} />{feature}</li>)}</ul>
+          <ul className="mt-7 space-y-3 text-xs text-muted">{["Daily shipping log", "Private projects and updates", "Public project stories", "Growing Proof tree", "Public profile", "Share cards"].map((feature) => <li className="flex items-center gap-2.5" key={feature}><Check className="text-foreground" size={14} />{feature}</li>)}</ul>
         </section>
 
         <section className="relative rounded-card border border-white/[0.1] bg-[#111113] p-6 sm:p-7">

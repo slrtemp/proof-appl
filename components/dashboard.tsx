@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Award, BookOpen, CalendarDays, Check, Code2, Flame, Link2, LockKeyhole, Megaphone, Palette, Plus, Rocket, Sparkles, X, Zap, type LucideIcon } from "lucide-react";
@@ -15,10 +15,7 @@ import { getDateKey } from "@/lib/dates";
 import { buildWeeklyRecap, describeConfirmation, describeRecapComparison, formatRecapRange, getShipConfirmation } from "@/lib/recap";
 import type { Profile, Ship, ShipCategory } from "@/lib/types";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
-const DEMO_STORAGE_KEY = "proof-demo-ships-v1";
-const DEMO_REST_STORAGE_KEY = "proof-demo-rest-days-v1";
 const MAX_SHIP_LENGTH = 280;
 const CATEGORY_ICONS: Record<ShipCategory, LucideIcon> = {
   Code: Code2,
@@ -29,25 +26,23 @@ const CATEGORY_ICONS: Record<ShipCategory, LucideIcon> = {
 };
 
 export function Dashboard({
-  demoProfile,
+  profile,
   initialShips,
   initialRestDays = [],
   isPro,
   hasBilling = false,
   billingNotice,
-  demoMode,
   timeZone = "UTC",
   todayKey,
   goal = "",
 }: {
   goal?: string;
-  demoProfile: Profile;
+  profile: Profile;
   initialShips: Ship[];
   initialRestDays?: string[];
   isPro: boolean;
   hasBilling?: boolean;
   billingNotice?: string | null;
-  demoMode: boolean;
   timeZone?: string;
   todayKey?: string;
 }) {
@@ -65,15 +60,12 @@ export function Dashboard({
   const [submitting, setSubmitting] = useState(false);
   const [restSubmitting, setRestSubmitting] = useState(false);
   const [showLink, setShowLink] = useState(Boolean(initialTodayShip?.link));
+  const [showMoreShips, setShowMoreShips] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!browserTimeZone || browserTimeZone === activeTimeZone) return;
-    if (demoMode) {
-      setActiveTimeZone(browserTimeZone);
-      return;
-    }
     // Switching days mid-session would orphan an entry already saved under the stored timezone's date.
     const savedToday = todayKey && initialShips.some((ship) => ship.shipped_on === todayKey);
     if (savedToday && getDateKey(new Date(), browserTimeZone) !== todayKey) return;
@@ -96,7 +88,7 @@ export function Dashboard({
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per timezone change using the server snapshot
-  }, [activeTimeZone, demoMode]);
+  }, [activeTimeZone]);
 
   useEffect(() => {
     const todayShip = ships.find((ship) => ship.shipped_on === today);
@@ -105,36 +97,6 @@ export function Dashboard({
     setLink(todayShip?.link ?? "");
     setShowLink(Boolean(todayShip?.link));
   }, [activeTimeZone, ships, today]);
-
-  useEffect(() => {
-    if (!demoMode) return;
-    try {
-      const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.every(isShip)) {
-          setShips(parsed);
-          const savedTodayShip = parsed.find((ship) => ship.shipped_on === today);
-          if (savedTodayShip) {
-            setBody(savedTodayShip.body);
-            setCategory(savedTodayShip.category);
-            setLink(savedTodayShip.link ?? "");
-            setShowLink(Boolean(savedTodayShip.link));
-          }
-          const savedRestDays = window.localStorage.getItem(DEMO_REST_STORAGE_KEY);
-          if (savedRestDays) {
-            const parsedRestDays: unknown = JSON.parse(savedRestDays);
-            if (Array.isArray(parsedRestDays) && parsedRestDays.every((day) => typeof day === "string")) {
-              setRestDays(parsedRestDays);
-            }
-          }
-        }
-      }
-    } catch (loadError) {
-      console.error("Could not load Proof demo ships.", loadError);
-      setError("Your local demo log could not be loaded.");
-    }
-  }, [demoMode, today]);
 
   useEffect(() => {
     const quickLog = () => {
@@ -167,28 +129,13 @@ export function Dashboard({
     setError("");
     const before = restDays;
     const next = isRestDay ? restDays.filter((day) => day !== today) : [...restDays, today].sort();
-    if (demoMode && !isRestDay) {
-      const countThisMonth = restDays.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length;
-      if (countThisMonth >= 2) {
-        setError("You’ve used this month’s two rest days.");
-        return;
-      }
-      if (existingTodayShip) {
-        setError("A ship is already logged for today.");
-        return;
-      }
-    }
     setRestDays(next);
     setRestSubmitting(true);
     try {
-      if (demoMode) {
-        window.localStorage.setItem(DEMO_REST_STORAGE_KEY, JSON.stringify(next));
-      } else {
-        const response = await fetch("/api/rest-days", { method: isRestDay ? "DELETE" : "POST" });
-        if (!response.ok) {
-          const result = await response.json() as { error?: string };
-          throw new Error(result.error || "Your rest day could not be updated.");
-        }
+      const response = await fetch("/api/rest-days", { method: isRestDay ? "DELETE" : "POST" });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || "Your rest day could not be updated.");
       }
       setToast(isRestDay ? "Rest day removed." : "Rest day marked. Rest is part of the work.");
     } catch (restError) {
@@ -234,7 +181,7 @@ export function Dashboard({
     const now = new Date();
     const optimistic: Ship = {
       id: existingTodayShip?.id ?? `local-${crypto.randomUUID()}`,
-      user_id: demoProfile.id,
+      user_id: profile.id,
       body: cleanBody,
       category: category || "Code",
       link: normalizedLink,
@@ -253,11 +200,6 @@ export function Dashboard({
     setConfirmation(existingTodayShip ? null : describeConfirmation(getShipConfirmation(next, restDays, today, activeTimeZone)));
 
     try {
-      if (demoMode) {
-        window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(next));
-        return;
-      }
-
       const response = await fetch("/api/ships", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -289,12 +231,6 @@ export function Dashboard({
 
   return (
     <main className="mx-auto max-w-[1100px] px-5 py-8 sm:px-8 sm:py-10">
-      {demoMode && (
-        <aside className="mb-5 flex flex-col justify-between gap-3 rounded-card border border-indigo-200/[0.13] bg-surface p-4 sm:flex-row sm:items-center" aria-label="Demo account">
-          <p className="text-xs leading-5 text-muted"><span className="font-medium text-foreground">Demo mode.</span> This sample log is saved only in this browser.</p>
-          <Link className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-4 text-xs font-medium text-white hover:bg-[#7476ff]" href="/login">Create account to save this <ArrowRight size={13} /></Link>
-        </aside>
-      )}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
         <div className="min-w-0 space-y-9">
           <section className="relative overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#15151b] via-[#101012] to-[#101014] px-6 py-7 sm:px-8 sm:py-9">
@@ -303,17 +239,16 @@ export function Dashboard({
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
                 <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-200/75">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
-                <h1 className="max-w-xl text-[34px] font-semibold leading-[1.04] tracking-[-0.065em] sm:text-[44px]">Your progress,<br className="hidden sm:block" /> made visible.</h1>
-                <p className="mt-3 max-w-md text-sm leading-6 text-muted">One small ship at a time. Keep a record of the work that moves you forward.</p>
+                <h1 className="max-w-xl text-[34px] font-semibold leading-[1.04] tracking-[-0.065em] sm:text-[44px]">You&apos;re building<br className="hidden sm:block" /> something that matters.</h1>
+                <p className="mt-3 max-w-md text-sm leading-6 text-muted">It doesn&apos;t have to be perfect or finished today. Give yourself credit for the part you moved forward.</p>
             </div>
-              <Link className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-control border border-white/[0.1] bg-white/[0.035] px-4 text-xs font-medium text-foreground transition-colors hover:border-indigo-200/25 hover:bg-white/[0.06]" href={`/${demoProfile.username}`}>
+              <Link className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-control border border-white/[0.1] bg-white/[0.035] px-4 text-xs font-medium text-foreground transition-colors hover:border-indigo-200/25 hover:bg-white/[0.06]" href={`/${profile.username}`}>
                 Your public page <ArrowUpRight size={14} />
             </Link>
             </div>
             <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.07] pt-4 text-[11px] text-muted">
-              <span className="inline-flex items-center gap-2"><Flame className="text-orange-200/80" size={13} /> {stats.current} day streak</span>
               <span className="inline-flex items-center gap-2"><Check className="text-emerald-200/80" size={13} /> {stats.total} ships logged</span>
-              <span className="inline-flex items-center gap-2"><Sparkles className="text-indigo-200/80" size={13} /> Best: {stats.longest} days</span>
+              <span>A record of the work, at your own pace.</span>
             </div>
           </section>
 
@@ -431,11 +366,12 @@ export function Dashboard({
               <span className="rounded-full border border-white/[0.08] px-3 py-1.5 text-[10px] tabular-nums text-muted">{sortedShips.length} entries</span>
             </div>
             {sortedShips.length ? (
-              <div className="space-y-2.5">
-                {sortedShips.slice(0, 8).map((ship, index) => (
+              <div>
+              <div className="grid gap-2.5 sm:grid-cols-2" id="recent-ships-list">
+                {sortedShips.slice(0, showMoreShips ? 8 : 4).map((ship, index) => (
                   <motion.article
                     animate={{ opacity: 1, y: 0 }}
-                    className="group relative flex gap-4 overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4 transition-colors hover:border-white/[0.13] sm:gap-5 sm:p-5"
+                    className="group relative flex min-w-0 gap-3 overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4 transition-colors hover:border-white/[0.13]"
                     initial={{ opacity: 0, y: 5 }}
                     key={ship.id}
                     transition={{ duration: 0.18, delay: Math.min(index * 0.025, 0.15), ease: "easeOut" }}
@@ -448,7 +384,7 @@ export function Dashboard({
                       <time className="mt-2 text-[9px] leading-4 text-muted" dateTime={ship.shipped_on}>{dateLabel(ship.shipped_on)}</time>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-6 text-foreground sm:text-[15px]">{ship.body}</p>
+                      <p className="break-words text-sm leading-6 text-foreground">{ship.body}</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full border px-2.5 py-1 text-[10px] font-medium" style={{ color: CATEGORY_COLORS[ship.category], borderColor: `${CATEGORY_COLORS[ship.category]}40`, backgroundColor: `${CATEGORY_COLORS[ship.category]}12` }}>{ship.category}</span>
                         {ship.link && <a className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 text-[10px] text-muted transition-colors hover:border-white/[0.16] hover:text-foreground" href={ship.link} rel="noopener noreferrer ugc" target="_blank">View work <ArrowUpRight size={11} /></a>}
@@ -457,11 +393,22 @@ export function Dashboard({
                   </motion.article>
                 ))}
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+                {sortedShips.length > 4 && <button className="min-h-11 text-xs font-medium text-indigo-200 hover:text-white" type="button" aria-controls="recent-ships-list" aria-expanded={showMoreShips} onClick={() => setShowMoreShips(value => !value)}>{showMoreShips ? "Show fewer" : `Show ${Math.min(sortedShips.length, 8) - 4} more`}</button>}
+                {sortedShips.length > 8 && <Link className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-foreground" href={`/${profile.username}`}>View full public archive <ArrowUpRight size={13}/></Link>}
+              </div>
+              </div>
             ) : <TimelineEmptyState onLog={() => inputRef.current?.focus()} />}
           </section>
         </div>
 
         <aside className="space-y-4 lg:pt-1">
+          <section className="border-t border-indigo-200/25 pt-5" aria-labelledby="projects-title">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p>
+            <h2 className="mt-2 text-xl font-medium" id="projects-title">Give your work a story.</h2>
+            <p className="mt-3 text-xs leading-6 text-muted">Collect the steps behind a project and share them when you&apos;re ready.</p>
+            <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-indigo-200 hover:text-white" href="/projects">Explore your projects <ArrowRight size={14}/></Link>
+          </section>
           <section className="overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#17171d] via-surface to-[#111113] p-5" aria-labelledby="stats-title">
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -470,11 +417,7 @@ export function Dashboard({
               </div>
               <span className="grid size-9 place-items-center rounded-full border border-orange-200/10 bg-orange-200/[0.05]"><Flame className="text-orange-200/80" size={15} /></span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <StatCard label="Current streak" value={stats.current} suffix="days" icon={<Flame className="text-orange-200/75" size={14} />} />
-              <StatCard label="Best streak" value={stats.longest} suffix="days" icon={<Sparkles className="text-amber-200/75" size={14} />} />
-              <StatCard className="col-span-2" label="Total shipped" value={stats.total} suffix="ships logged" icon={<Check className="text-emerald-200/75" size={14} />} />
-            </div>
+            <p className="text-xs text-muted">{stats.total} ships logged · {stats.current} day streak</p>
             <div className="mt-4 border-t border-white/[0.07] pt-3">
               <p className="text-[10px] leading-5 text-muted">A gentle record, not a score. Rest is part of the work.</p>
               <button
@@ -496,27 +439,26 @@ export function Dashboard({
             {recap.byCategory.length > 0 && <p className="mt-1 text-xs leading-5 text-muted">{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
             {recapComparison && <p className="mt-1 text-xs text-muted">{recapComparison}</p>}
             <p className="mt-1 text-xs text-muted">Best streak: {recap.bestStreak} days</p>
-            {recap.goalLine ? <p className="mt-2 text-xs leading-5 text-foreground/80">{recap.goalLine}</p> : !demoMode && <Link className="mt-2 inline-block text-xs text-indigo-200/80 hover:text-indigo-100" href="/settings">Add a goal in Settings</Link>}
+            {recap.goalLine ? <p className="mt-2 text-xs leading-5 text-foreground/80">{recap.goalLine}</p> : <Link className="mt-2 inline-block text-xs text-indigo-200/80 hover:text-indigo-100" href="/settings">Add a goal in Settings</Link>}
           </section>
 
           {billingNotice &&  <p className="rounded-card border border-amber-200/10 bg-amber-200/[0.04] p-4 text-xs leading-5 text-muted" role="status">{billingNotice}</p>}
-          {isPro && <BuilderProgressCard progress={builderProgress} />}
-          {isPro && <CanopyReportCard ships={ships} progress={builderProgress} today={today} />}
+          {isPro && <details className="border-t border-white/[0.08] pt-4"><summary className="min-h-11 cursor-pointer text-xs font-medium text-muted hover:text-foreground">Your progress &amp; insights</summary><div className="space-y-4"><BuilderProgressCard progress={builderProgress} /><CanopyReportCard ships={ships} progress={builderProgress} today={today} /></div></details>}
 
           <section className="rounded-card border border-white/[0.08] bg-gradient-to-br from-surface to-[#101012] p-5" aria-labelledby="profile-card-title">
             <div className="flex items-center gap-3">
               <div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[15px] border border-white/[0.09] bg-gradient-to-br from-indigo-300/15 to-elevated text-sm font-medium text-foreground">
-                {demoProfile.avatar_url
-                  ? <Image alt="" className="size-full object-cover" height={44} src={demoProfile.avatar_url} unoptimized width={44} />
-                  : demoProfile.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
+                {profile.avatar_url
+                  ? <Image alt="" className="size-full object-cover" height={44} src={profile.avatar_url} unoptimized width={44} />
+                  : profile.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-medium" id="profile-card-title">{demoProfile.full_name}</h2>
-                <p className="truncate text-xs text-muted">@{demoProfile.username}</p>
+                <h2 className="truncate text-sm font-medium" id="profile-card-title">{profile.full_name}</h2>
+                <p className="truncate text-xs text-muted">@{profile.username}</p>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-5 text-muted">{demoProfile.bio}</p>
-            <Link className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control border border-white/[0.08] bg-white/[0.02] text-xs font-medium transition-colors hover:border-indigo-200/20 hover:bg-white/[0.04]" href={`/${demoProfile.username}`}>
+            <p className="mt-3 text-xs leading-5 text-muted">{profile.bio}</p>
+            <Link className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control border border-white/[0.08] bg-white/[0.02] text-xs font-medium transition-colors hover:border-indigo-200/20 hover:bg-white/[0.04]" href={`/${profile.username}`}>
               Preview public profile <ArrowUpRight size={13} />
             </Link>
           </section>
@@ -551,24 +493,6 @@ export function Dashboard({
         </div>
       )}
     </main>
-  );
-}
-
-function isShip(value: unknown): value is Ship {
-  if (!value || typeof value !== "object") return false;
-  const ship = value as Partial<Ship>;
-  return typeof ship.id === "string" && typeof ship.user_id === "string" && typeof ship.body === "string"
-    && typeof ship.category === "string" && typeof ship.shipped_on === "string" && typeof ship.created_at === "string";
-}
-
-function StatCard({ label, value, suffix, icon, className }: { label: string; value: number; suffix: string; icon: ReactNode; className?: string }) {
-  return (
-    <div className={cn("min-h-[96px] rounded-control border border-white/[0.07] bg-black/15 p-3.5", className)}>
-      <div className="flex items-center justify-between">
-        <span className="text-[9px] text-muted">{label}</span>{icon}
-      </div>
-      <p className="mt-3 text-[25px] font-semibold leading-none tracking-[-0.06em]">{value}<span className="ml-1.5 text-[10px] font-normal tracking-normal text-muted">{suffix}</span></p>
-    </div>
   );
 }
 

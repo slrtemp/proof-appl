@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 
-import { DEMO_PROFILE, DEMO_SHIPS } from "@/lib/demo";
 import { getPublicProfile } from "@/lib/profiles";
 import { getStreakStats } from "@/lib/streaks";
 
@@ -11,8 +10,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
   const { username } = await context.params;
   if (!/^[a-zA-Z0-9_-]{2,32}$/.test(username)) return new Response("Invalid username.", { status: 400 });
   const format = request.nextUrl.searchParams.get("format") === "portrait" ? "portrait" : "landscape";
-  const demo = username.toLowerCase() === DEMO_PROFILE.username;
-  const data = demo ? { profile: DEMO_PROFILE, ships: DEMO_SHIPS, restDays: [] } : await getPublicProfile(username);
+  const data = await getPublicProfile(username);
   if (!data) return new Response("Public profile not found.", { status: 404 });
 
   const { profile, ships, restDays } = data;

@@ -11,8 +11,9 @@ import { ShareActions } from "@/components/share-actions";
 import { ProfileSafetyActions } from "@/components/profile-safety-actions";
 import { ProfileViewBeacon } from "@/components/track-event";
 import { getPublicProfile } from "@/lib/profiles";
-import { DEMO_PROFILE } from "@/lib/demo";
 import { getProfileTrails } from "@/lib/trails";
+import type { Project } from "@/lib/projects";
+import { createClient } from "@/lib/supabase/server";
 import { dateLabel, getStreakStats } from "@/lib/streaks";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
 
@@ -53,7 +54,16 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
     })
     .filter((entry) => entry.count > 0)
     .sort((a, b) => b.latest[0].shipped_on.localeCompare(a.latest[0].shipped_on));
-  const trails = profile.username === DEMO_PROFILE.username ? [] : (await getProfileTrails(profile.id)).filter((trail) => trail.shipCount > 0);
+  const trails = (await getProfileTrails(profile.id)).filter((trail) => trail.shipCount > 0);
+  const client = await createClient();
+  if (!client) throw new Error("Could not load public projects.");
+  const { data: projectData, error: projectError } = await client.from("projects").select("*").eq("user_id", profile.id).eq("is_public", true).order("updated_at", { ascending: false });
+  if (projectError) {
+    console.error("Could not load public projects.", projectError);
+    throw new Error("Could not load public projects.");
+  }
+  const projects = (projectData ?? []) as Project[];
+  if (profile.is_pro) projects.sort((a, b) => Number(b.is_featured) - Number(a.is_featured));
 
   return (
     <AppShell>
@@ -95,6 +105,8 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
             </div>
           </div>
         </section>
+
+        {projects.length > 0 && <section className="mt-10" aria-labelledby="public-projects-title"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p><h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]" id="public-projects-title">Work in the making.</h2><p className="mt-2 text-xs text-muted">Explore the projects and the steps behind them.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{projects.map(project => <Link className={`group rounded-card border p-5 transition-colors hover:border-indigo-200/30 ${profile.is_pro && project.is_featured ? "border-indigo-200/25 bg-indigo-400/[0.08] sm:col-span-2" : "border-white/[0.08] bg-surface"}`} href={`/${profile.username}/projects/${project.id}`} key={project.id}>{profile.is_pro && project.is_featured && <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-200">Featured project</span>}<div className="mt-2 flex items-center justify-between gap-4"><h3 className="break-words text-lg font-medium">{project.title}</h3><ArrowUpRight className="shrink-0 text-muted group-hover:text-foreground" size={16}/></div>{project.summary && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{project.summary}</p>}</Link>)}</div></section>}
 
         <section className="grid grid-cols-2 gap-2 py-4 sm:grid-cols-4 sm:gap-3" aria-label="Shipping statistics">
           <ProfileStat value={`${stats.total}`} label="Ships logged" icon={<Check className="text-indigo-200/80" size={14} />} />
