@@ -3,21 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Award, BarChart3, Check, FileDown, Palette, Sparkles, Star, TreePine } from "lucide-react";
+import { ArrowUpRight, BarChart3, Check, FileDown, Palette, Sparkles, Star, TreePine } from "lucide-react";
 
 import { PortalButton } from "@/components/billing-button";
 import { ProWaitlist } from "@/components/pro-waitlist";
 import { Button } from "@/components/ui/button";
 
 const proFeatures = [
-  { icon: <Star size={16} />, title: "Featured projects", description: "Put your strongest public projects front and center." },
-  { icon: <Palette size={16} />, title: "Portfolio presentation styles", description: "Give your project stories a distinctive look." },
-  { icon: <FileDown size={16} />, title: "Printable project portfolio", description: "Save a project and its updates as a PDF through your browser." },
-  { icon: <BarChart3 size={16} />, title: "Premium shipping analytics", description: "Compare 30, 90, and 365-day trends, track consistency and weekly pace, explore category and weekday patterns, and export your history." },
-  { icon: <Award size={16} />, title: "Builder levels & milestones", description: "Earn XP and unlock badges as your body of work grows." },
-  { icon: <TreePine size={16} />, title: "Proof Tree canopy report", description: "See month-over-month growth, your strongest work lane, and the next milestone taking shape." },
-  { icon: <Palette size={16} />, title: "More card themes", description: "Make the share card feel like your work." },
-  { icon: <Sparkles size={16} />, title: "No Proof branding", description: "Your page. Your name. Nothing extra." },
+  { icon: <Star size={16} />, title: "Put your best work first", description: "Feature projects on your public profile and choose a presentation style for each story." },
+  { icon: <FileDown size={16} />, title: "Take your story with you", description: "Print a project and its updates or save them as a PDF portfolio." },
+  { icon: <BarChart3 size={16} />, title: "See the bigger picture", description: "Explore 30, 90, and 365-day trends, your work lanes and shipping rhythm, and export your history." },
+  { icon: <TreePine size={16} />, title: "Understand your growth", description: "Explore your monthly canopy report, milestones, and builder progress." },
+  { icon: <Palette size={16} />, title: "Share it your way", description: "Choose more share-card themes and optionally remove Proof branding." },
 ];
 
 export function PricingPlans({
@@ -55,8 +52,8 @@ export function PricingPlans({
       )}
       {billingNotice && <p className="mx-auto mt-4 max-w-xl rounded-control border border-amber-200/10 bg-amber-200/[0.04] p-3 text-center text-xs leading-5 text-muted" role="status">{billingNotice}</p>}
 
-      <div className="mx-auto mt-10 grid max-w-[760px] gap-4 md:grid-cols-2">
-        <section className="rounded-card border border-white/[0.08] bg-surface p-6 sm:p-7">
+      <div className="mx-auto mt-10 grid max-w-[900px] gap-4 md:grid-cols-[0.8fr_1.2fr] md:items-start">
+        <section className="rounded-card border border-white/[0.08] bg-surface p-6 sm:p-7 md:mt-8">
           <p className="text-sm font-medium">Free</p>
           <p className="mt-5 text-4xl font-semibold tracking-[-0.07em]">$0<span className="ml-1 text-sm font-normal tracking-normal text-muted">/ forever</span></p>
           <p className="mt-2 text-xs text-muted">For your next small step.</p>
@@ -68,15 +65,24 @@ export function PricingPlans({
           <ul className="mt-7 space-y-3 text-xs text-muted">{["Daily shipping log", "Private projects and updates", "Public project stories", "Growing Proof tree", "Public profile", "Share cards"].map((feature) => <li className="flex items-center gap-2.5" key={feature}><Check className="text-foreground" size={14} />{feature}</li>)}</ul>
         </section>
 
-        <section className="relative rounded-card border border-white/[0.1] bg-[#111113] p-6 sm:p-7">
-          <span className="absolute right-5 top-5 rounded-full border border-white/[0.08] bg-elevated px-2.5 py-1 text-[10px] font-medium text-muted">FOR THE LONG GAME</span>
-          <p className="text-sm font-medium">Pro</p>
-          <p className="mt-5 text-sm text-muted">Coming soon. Pricing isn’t final yet.</p>
+        <section className="relative overflow-hidden rounded-card border border-indigo-200/20 bg-[#15151d] p-6 sm:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-indigo-400/10 blur-3xl" />
+          <div className="relative">
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="inline-flex items-center gap-2 text-sm font-medium"><Sparkles size={15} className="text-indigo-200" /> Proof Pro</p><span className="rounded-full border border-indigo-200/15 bg-indigo-200/[0.06] px-2.5 py-1 text-[10px] font-medium text-indigo-100/80">FOR THE LONG GAME</span></div>
+          <h2 className="mt-6 max-w-sm text-3xl font-medium leading-[1.1] tracking-[-0.05em]">Make the work you do open doors.</h2>
+          <p className="mt-3 max-w-sm text-xs leading-6 text-muted">Go beyond a daily log. Shape your work into a story you can share, and see how far you&apos;ve come.</p>
+          <div className="mt-6 rounded-control border border-white/[0.09] bg-black/20 p-4" aria-label="Illustrative project portfolio">
+            <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.12em] text-indigo-200/70"><span>Project story</span><span>Featured <ArrowUpRight className="inline" size={12} /></span></div>
+            <p className="mt-4 text-lg font-medium">The idea. The work. The outcome.</p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-muted"><span className="rounded-full border border-white/10 px-2.5 py-1">Your updates</span><span className="rounded-full border border-white/10 px-2.5 py-1">Your presentation</span><span className="rounded-full border border-white/10 px-2.5 py-1">Your portfolio</span></div>
+          </div>
+          <p className="mt-6 text-xs text-muted">{isPro ? "Pro is active on your account." : hasBilling ? "Manage your existing subscription." : "Coming soon. Pricing isn’t final yet."}</p>
           <div className="mt-3">
             {hasBilling ? <PortalButton /> : isPro ? <Button className="w-full" disabled variant="secondary">Pro active</Button> : <ProWaitlist />}
           </div>
-          <p className="mt-2 text-center text-[10px] text-muted">{hasBilling ? "Manage or update your existing subscription." : "Pro isn’t open yet. Join the waitlist and we’ll email you once."}</p>
-          <ul className="mt-6 space-y-3 text-xs text-muted">{proFeatures.map((feature) => <li className="flex items-start gap-2.5" key={feature.title}><span className="mt-0.5 text-foreground">{feature.icon}</span><span><span className="font-medium text-foreground">{feature.title}</span><span className="mt-0.5 block leading-5">{feature.description}</span></span></li>)}</ul>
+          {!isPro && !hasBilling && <p className="mt-2 text-center text-[10px] text-muted">Join the waitlist and we’ll email you once when Pro opens.</p>}
+          <ul className="mt-7 space-y-5 border-t border-white/[0.08] pt-6 text-xs text-muted">{proFeatures.map((feature) => <li className="flex items-start gap-3" key={feature.title}><span className="mt-0.5 text-indigo-200/80">{feature.icon}</span><span><span className="font-medium text-foreground">{feature.title}</span><span className="mt-1 block leading-5">{feature.description}</span></span></li>)}</ul>
+          </div>
         </section>
       </div>
     </>

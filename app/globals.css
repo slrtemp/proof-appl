@@ -42,7 +42,6 @@
 }
 
 html {
-  min-width: 320px;
   scroll-behavior: smooth;
 }
 
@@ -68,25 +67,43 @@ button, input, textarea, select {
   font: inherit;
 }
 
-.proof-tree-crown {
-  animation: proof-tree-sway 7s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
 .proof-tree-leaf {
-  animation: proof-leaf-appear 600ms ease-out both;
+  animation: proof-leaf-sway 4.5s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 0 0;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 16%));
 }
 
-@keyframes proof-tree-sway {
-  0%, 100% { transform: rotate(-1deg); }
-  50% { transform: rotate(1.2deg); }
+@keyframes proof-leaf-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(7deg); }
 }
 
-@keyframes proof-leaf-appear {
-  from { opacity: 0; filter: blur(2px); }
-  to { opacity: .9; filter: blur(0); }
+.landing-highlight {
+  background: linear-gradient(100deg, #c7d2fe, #a5b4fc, #c4b5fd, #c7d2fe);
+  background-size: 220% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: landing-hue 8s ease-in-out infinite alternate;
+}
+
+.landing-journey-marker {
+  animation: landing-journey 9s ease-in-out infinite;
+}
+
+@keyframes landing-hue {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes landing-journey {
+  0%, 20%, 100% { left: 0; }
+  33%, 53% { left: 33.333%; }
+  66%, 86% { left: 66.666%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-journey-marker { display: none; }
 }
 
 ::selection {

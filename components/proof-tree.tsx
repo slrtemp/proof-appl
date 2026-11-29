@@ -17,6 +17,37 @@ const LEAF_POSITIONS = [
   [281, 123, -25], [360, 126, 25], [315, 173, -10], [232, 246, 20], [355, 238, -32],
 ] as const;
 
+const BRANCH_CURVES = [
+  [[309, 353], [306, 313], [313, 280], [307, 244]],
+  [[307, 244], [300, 210], [306, 174], [310, 137]],
+  [[310, 137], [312, 118], [307, 100], [312, 83]],
+  [[309, 292], [285, 270], [268, 246], [251, 217]],
+  [[251, 217], [235, 190], [208, 178], [180, 169]],
+  [[308, 265], [335, 244], [355, 222], [373, 194]],
+  [[373, 194], [391, 170], [416, 157], [444, 151]],
+  [[308, 225], [284, 203], [275, 177], [272, 146]],
+  [[272, 146], [269, 126], [255, 111], [238, 100]],
+  [[310, 199], [331, 178], [338, 153], [340, 128]],
+  [[340, 128], [344, 108], [361, 96], [377, 87]],
+] as const;
+
+function nearestBranch(x: number, y: number) {
+  let closest = { x: 310, y: 137, distance: Infinity };
+  for (const [a, b, c, d] of BRANCH_CURVES) {
+    for (let step = 0; step <= 40; step++) {
+      const t = step / 40;
+      const u = 1 - t;
+      const bx = u ** 3 * a[0] + 3 * u ** 2 * t * b[0] + 3 * u * t ** 2 * c[0] + t ** 3 * d[0];
+      const by = u ** 3 * a[1] + 3 * u ** 2 * t * b[1] + 3 * u * t ** 2 * c[1] + t ** 3 * d[1];
+      const distance = (bx - x) ** 2 + (by - y) ** 2;
+      if (distance < closest.distance) closest = { x: bx, y: by, distance };
+    }
+  }
+  return closest;
+}
+
+const LEAF_ANCHORS = LEAF_POSITIONS.map(([x, y]) => nearestBranch(x, y));
+
 export function ProofTree({ ships }: { ships: Ship[] }) {
   const visibleLeaves = Math.min(ships.length, LEAF_POSITIONS.length);
   const leaves = Array.from({ length: visibleLeaves }, (_, index) => {
@@ -66,19 +97,20 @@ export function ProofTree({ ships }: { ships: Ship[] }) {
           <path d="M308 225 C284 203 275 177 272 146 C269 126 255 111 238 100" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M310 199 C331 178 338 153 340 128 C344 108 361 96 377 87" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M307 326 C289 343 275 353 257 358 M312 326 C331 344 346 352 365 358" fill="none" stroke="#604633" strokeLinecap="round" strokeWidth="6" />
-          <g className="proof-tree-crown">
-            {leaves.map(({ position: [x, y, rotation], category, index }) => (
-              <path
-                className="proof-tree-leaf"
-                d="M0 0 C-2-7 3-14 12-16 C15-8 11-1 0 0Z"
-                fill={CATEGORY_COLORS[category]}
-                key={`${x}-${y}`}
-                opacity=".9"
-                style={{ animationDelay: `${(index % 9) * -0.18}s` }}
-                transform={`translate(${x} ${y}) rotate(${rotation})`}
-              />
-            ))}
-          </g>
+          {leaves.map(({ position: [x, y, rotation], category, index }) => (
+            <g key={`${x}-${y}`}>
+              <path d={`M${LEAF_ANCHORS[index].x} ${LEAF_ANCHORS[index].y} L${x} ${y}`} fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="2" />
+              <g transform={`translate(${x} ${y}) rotate(${rotation})`}>
+                <path
+                  className="proof-tree-leaf"
+                  d="M0 0 C-2-7 3-14 12-16 C15-8 11-1 0 0Z"
+                  fill={CATEGORY_COLORS[category]}
+                  opacity=".9"
+                  style={{ animationDelay: `${(index % 9) * -0.35}s` }}
+                />
+              </g>
+            </g>
+          ))}
           {ships.length === 0 && (
             <g aria-hidden="true">
               <path d="M311 105 C296 94 293 82 296 71 C309 75 316 86 311 105Z" fill="#4ade80" opacity=".8" />

@@ -80,10 +80,15 @@ function GoalField({ initialGoal }: { initialGoal: string }) {
 
 export function ReminderSettings({ initialEnabled, initialRecapEnabled = false, initialGoal = "" }: { initialEnabled: boolean; initialRecapEnabled?: boolean; initialGoal?: string }) {
   return (
-    <section className="mt-5 space-y-6 border-t border-white/[0.08] pt-5">
-      <GoalField initialGoal={initialGoal} />
-      <EmailToggle description="Optional email around 9 a.m. in your timezone, only if you haven’t logged a ship or marked a rest day. Unsubscribe with one click." field="enabled" initialEnabled={initialEnabled} title="Daily reminder" />
-      <EmailToggle description="Optional Sunday-or-Monday email summarising your last 7 days: ships by category, streaks, and your goal. Skipped on weeks with no ships. Unsubscribe with one click." field="recapEnabled" initialEnabled={initialRecapEnabled} title="Weekly recap" />
+    <section className="mt-8 scroll-mt-24 border-t border-white/[0.08] pt-7" id="rhythm">
+      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div><p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-indigo-200/70">03 / Your rhythm</p><h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">A little support along the way.</h2><p className="mt-2 max-w-xs text-xs leading-6 text-muted">Set a private goal and choose the notes you actually want to receive.</p></div>
+        <div className="space-y-6 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-7">
+          <GoalField initialGoal={initialGoal} />
+          <EmailToggle description="Optional email around 9 a.m. in your timezone, only if you haven’t logged a ship or marked a rest day. Unsubscribe with one click." field="enabled" initialEnabled={initialEnabled} title="Daily reminder" />
+          <EmailToggle description="Optional Sunday-or-Monday email summarising your last 7 days: ships by category, streaks, and your goal. Skipped on weeks with no ships. Unsubscribe with one click." field="recapEnabled" initialEnabled={initialRecapEnabled} title="Weekly recap" />
+        </div>
+      </div>
     </section>
   );
 }

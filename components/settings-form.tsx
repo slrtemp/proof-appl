@@ -160,11 +160,12 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
   }
 
   return (
-    <div className="space-y-5">
-      <form className="rounded-card border border-white/[0.08] bg-surface p-5 sm:p-6" onSubmit={save}>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)] lg:items-start">
+      <form className="scroll-mt-24 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-7" id="profile" onSubmit={save}>
         <div className="mb-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Public profile</p>
-          <h2 className="mt-1 text-lg font-medium tracking-[-0.04em]">Make it yours.</h2>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-indigo-200/70">01 / Your identity</p>
+          <h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">A little about you.</h2>
+          <p className="mt-2 text-xs leading-5 text-muted">Make your public page feel like the person behind the work.</p>
         </div>
         <div className="space-y-4">
           <div className="flex flex-col gap-4 rounded-control border border-white/[0.08] bg-background p-4 sm:flex-row sm:items-center">
@@ -183,8 +184,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
               {avatarFile && <p className="mt-1 truncate text-[11px] text-muted">{avatarFile.name}</p>}
             </div>
           </div>
-          <SettingsField label="Name" maxLength={60} onChange={(value) => update("fullName", value)} value={values.fullName} />
-          <SettingsField label="Username" maxLength={32} onChange={(value) => update("username", value.replace(/^@/, ""))} prefix="@" value={values.username} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SettingsField label="Name" maxLength={60} onChange={(value) => update("fullName", value)} value={values.fullName} />
+            <SettingsField label="Username" maxLength={32} onChange={(value) => update("username", value.replace(/^@/, ""))} prefix="@" value={values.username} />
+          </div>
           <SettingsField label="One-line intro" maxLength={100} onChange={(value) => update("tagline", value)} placeholder="What you do, in one line" value={values.tagline} />
           <div>
             <label className="mb-2 block text-xs text-muted" htmlFor="bio">About you</label>
@@ -210,20 +213,21 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         </div>
       </form>
 
-      <section className="scroll-mt-24 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-6" id="plan">
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">Plan & account</p>
-        <h2 className="mt-1 text-lg font-medium tracking-[-0.04em]">Your account.</h2>
-        <p className="mt-4 text-xs text-muted">Signed in{values.email && <> as <span className="text-foreground">{values.email}</span></>}</p>
+      <section className="scroll-mt-24 rounded-card border border-indigo-200/[0.14] bg-[#14141b] p-5 sm:p-7 lg:mt-10" id="plan">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-indigo-200/70">02 / Plan &amp; account</p>
+        <h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">More room to share.</h2>
+        <p className="mt-2 text-xs leading-5 text-muted">Your plan, billing, and account controls live here.</p>
+        <p className="mt-5 break-all text-xs text-muted">Signed in{values.email && <> as <span className="text-foreground">{values.email}</span></>}</p>
         {initial.billingNotice && <p className="mt-3 rounded-control border border-amber-200/10 bg-amber-200/[0.04] p-3 text-xs leading-5 text-muted" role="status">{initial.billingNotice}</p>}
         <div className="mt-5 border-t border-white/[0.08] pt-5">
           <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{values.isPro ? "Proof Pro" : values.hasBilling ? "Proof Pro · payment needed" : "Proof Free"}</p><p className="mt-1 text-xs text-muted">{values.isPro ? "Your Pro features are active." : values.hasBilling ? "Manage your existing subscription." : "The essentials, always free."}</p></div><span className="rounded-full border border-white/[0.1] px-2.5 py-1 text-[10px] text-muted">{values.isPro ? "ACTIVE" : values.hasBilling ? "ACTION NEEDED" : "FREE"}</span></div>
           {values.hasBilling ? <PortalButton /> : values.isPro ? <p className="text-xs leading-5 text-muted">Pro access is included with your account.</p> : (
             <>
-              <p className="mb-3 max-w-xl text-xs leading-5 text-muted">Pro adds 30/90/365-day analytics, builder XP and levels, a monthly canopy report, extra share-card themes, and optional removal of Proof branding.</p>
-              <Link className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-[#7476ff]" href="/pricing">Get Pro <ArrowUpRight size={14} /></Link>
+              <p className="mb-4 text-xs leading-6 text-muted">Turn project updates into a portfolio, feature your best work, and see the patterns behind your progress.</p>
+              <Link className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-[#7476ff]" href="/pricing">Explore Pro <ArrowUpRight size={14} /></Link>
             </>
           )}
-          <Button className="ml-2" onClick={signOut} type="button" variant="ghost"><LogOut size={14} />Sign out</Button>
+          <div className="mt-4"><Button onClick={signOut} type="button" variant="ghost"><LogOut size={14} />Sign out</Button></div>
           <AccountActions />
         </div>
       </section>

@@ -38,7 +38,7 @@ export function AccountActions() {
   return (
     <section className="mt-5 border-t border-white/[0.08] pt-5">
       <p className="text-sm font-medium">Your data</p>
-      <p className="mt-1 text-xs leading-5 text-muted">Download a copy of your profile and ships, or permanently delete your account.</p>
+      <p className="mt-1 text-xs leading-5 text-muted">Export your account data, including projects, or permanently delete your account.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button className="inline-flex min-h-11 items-center rounded-control border border-white/[0.1] px-3 text-xs font-medium text-muted hover:text-foreground" onClick={() => window.location.assign("/api/account/export")} type="button">Export JSON</button>
         <button className="inline-flex min-h-11 items-center rounded-control border border-white/[0.1] px-3 text-xs font-medium text-muted hover:text-foreground" onClick={() => window.location.assign("/api/account/export?format=csv")} type="button">Export ships as CSV</button>

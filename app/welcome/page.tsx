@@ -27,7 +27,7 @@ export default async function WelcomePage() {
         <section className="grid items-center gap-12 lg:grid-cols-[1fr_430px] lg:gap-16">
           <div>
             <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-indigo-300/15 bg-indigo-300/[0.06] px-3 text-[11px] font-medium text-indigo-100/80"><Sparkles size={13} /> A daily log for people who build</p>
-            <h1 className="mt-6 max-w-[660px] text-[46px] font-semibold leading-[1.02] tracking-[-0.075em] sm:text-[64px]">The work behind<br />the win, <span className="bg-gradient-to-r from-[#c7d2fe] via-[#a5b4fc] to-[#c4b5fd] bg-clip-text text-transparent">remembered.</span></h1>
+            <h1 className="mt-6 max-w-[660px] text-[46px] font-semibold leading-[1.02] tracking-[-0.075em] sm:text-[64px]">The work behind<br />the win, <span className="landing-highlight">remembered.</span></h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-muted">Proof is a calm home for the work that usually goes unseen. Capture one small ship each day, watch your progress take shape, and share the story when you’re ready.</p>
             <p className="mt-3 max-w-lg text-sm leading-6 text-muted">For indie makers, builders, designers, and students shipping things—one small step at a time.</p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -35,6 +35,15 @@ export default async function WelcomePage() {
               <Link className="inline-flex min-h-12 items-center gap-2 rounded-control border border-white/[0.1] px-5 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.04]" href="#preview">See how it works</Link>
             </div>
             <p className="mt-4 text-[11px] text-muted">Free for the essentials <span className="px-1.5 text-white/20">·</span> No card required</p>
+            <div className="mt-7 max-w-md border-t border-white/[0.08] pt-4" aria-label="How Proof works: log a ship, grow your tree, share your story">
+              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">From small steps to a story</p>
+              <div className="relative mt-3 grid grid-cols-3 text-[11px] text-indigo-100/80">
+                <span>01 <span className="text-muted">/</span> Log a ship</span>
+                <span>02 <span className="text-muted">/</span> Grow your tree</span>
+                <span>03 <span className="text-muted">/</span> Share your story</span>
+              </div>
+              <div aria-hidden="true" className="relative mt-3 h-px bg-white/[0.08]"><span className="landing-journey-marker absolute top-0 h-px w-1/3 bg-indigo-300/75" /></div>
+            </div>
           </div>
           <div className="relative overflow-hidden rounded-card border border-white/[0.09] bg-gradient-to-b from-[#17171d] to-surface p-5 shadow-2xl shadow-black/30">
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-300/70 to-transparent" />

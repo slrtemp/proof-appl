@@ -7,18 +7,10 @@ import { AuthSessionSync } from "@/components/auth-session-sync";
 import { HeaderAction, MainNavigation } from "@/components/main-navigation";
 import { ProofMark } from "@/components/proof-mark";
 import { getViewer } from "@/lib/viewer";
-import { getUserSubscription, hasProAccess, needsBillingPortal } from "@/lib/billing";
 
 export async function AppShell({ children, marketing = false }: { children: ReactNode; marketing?: boolean }) {
   const { user } = await getViewer();
   const signedIn = Boolean(user);
-  let hasBilling = false;
-  let isPro = false;
-  if (user) {
-    const subscription = await getUserSubscription(user.id);
-    isPro = hasProAccess(subscription);
-    hasBilling = needsBillingPortal(subscription);
-  }
   const publicLayout = marketing || !signedIn;
 
   return (
@@ -38,7 +30,7 @@ export async function AppShell({ children, marketing = false }: { children: Reac
               <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Enter Proof"}</Link>
             </nav>
           ) : <>
-            <MainNavigation hasBilling={hasBilling} isPro={isPro} />
+            <MainNavigation />
             <HeaderAction signedIn={signedIn} />
           </>}
         </div>

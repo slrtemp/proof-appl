@@ -282,8 +282,12 @@ export function Dashboard({
               <form onSubmit={submitShip}>
                 <label className="sr-only" htmlFor="ship-body">What moved forward today?</label>
                 {isRestDay && <p className="mb-3 rounded-control border border-white/[0.08] bg-background p-3 text-xs leading-5 text-muted" role="status">Today is marked as a rest day. You can remove it below if you want to log a ship instead.</p>}
+                <div className="group rounded-card border border-white/[0.1] bg-[#0c0d12] p-1.5 transition-colors focus-within:border-indigo-300/40">
+                <div className="flex items-center justify-between px-3 pt-2.5 text-[10px] font-medium uppercase tracking-[0.14em] text-indigo-200/65">
+                  <span>Your daily entry</span><span className="normal-case tracking-normal text-muted">One step is enough</span>
+                </div>
                 <textarea
-                className="min-h-[112px] w-full resize-y rounded-card border border-white/[0.08] bg-[#0b0b0e]/80 px-4 py-3 text-sm leading-6 text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow] focus:border-indigo-300/35 focus:outline-none focus:ring-4 focus:ring-indigo-400/[0.08]"
+                className="min-h-[138px] w-full resize-y border-0 bg-transparent px-3 pb-3 pt-4 text-base leading-7 text-foreground placeholder:text-muted/55 focus:outline-none focus:ring-0"
                 id="ship-body"
                 maxLength={MAX_SHIP_LENGTH}
                 onChange={(event) => setBody(event.target.value)}
@@ -297,6 +301,7 @@ export function Dashboard({
                 ref={inputRef}
                 value={body}
               />
+              </div>
               <fieldset className="mt-4">
                 <legend className="mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Choose a lane <span className="normal-case tracking-normal text-muted/70">· optional</span></legend>
                 <div className="flex flex-wrap gap-2">
@@ -468,7 +473,7 @@ export function Dashboard({
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="inline-flex items-center gap-2 text-xs font-medium" id="pro-teaser-title"><LockKeyhole size={14} className="text-muted" /> Proof Pro</h2>
               </div>
-              <p className="text-xs leading-5 text-muted">Get 30/90/365-day analytics, builder XP and levels, a monthly canopy report, extra share-card themes, and the option to remove Proof branding.</p>
+              <p className="text-xs leading-5 text-muted">Feature your best projects, create a printable portfolio, and see the patterns behind your progress.</p>
               <p className="mt-3 text-[10px] leading-4 text-muted">{hasBilling ? "Update your payment method or subscription in the billing portal." : "Pro isn’t open yet. Join the waitlist and we’ll email you once."}</p>
               <Link className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control bg-accent px-3 text-xs font-medium text-white transition-colors hover:bg-[#7476ff]" href={hasBilling ? "/settings#plan" : "/pricing"}>
                 {hasBilling ? "Manage billing" : "Pro coming soon"} <ArrowUpRight size={13} />
