@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { LandingFaq } from "@/components/landing-faq";
 import { getSiteUrl } from "@/lib/site-url";
 import { getViewer } from "@/lib/viewer";
 
@@ -45,7 +46,7 @@ export default async function WelcomePage() {
               <div aria-hidden="true" className="relative mt-3 h-px bg-white/[0.08]"><span className="landing-journey-marker absolute top-0 h-px w-1/3 bg-indigo-300/75" /></div>
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-card border border-white/[0.09] bg-gradient-to-b from-[#17171d] to-surface p-5 shadow-2xl shadow-black/30">
+          <div className="landing-float relative overflow-hidden rounded-card border border-white/[0.09] bg-gradient-to-b from-[#17171d] to-surface p-5 shadow-2xl shadow-black/30">
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-300/70 to-transparent" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-200/70">A little progress, every day</p>
             <p className="mt-10 max-w-xs text-3xl font-medium leading-tight tracking-[-0.06em]">The work is the story.</p>
@@ -60,32 +61,24 @@ export default async function WelcomePage() {
         </section>
         <section className="mt-16 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-7" aria-labelledby="plans-summary">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div><h2 className="text-lg font-medium" id="plans-summary">Free to start. Pro when it helps.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Free includes the daily log, Proof Tree, public profile, and share cards. Pro adds deeper analytics, builder progression, monthly tree insights, and more share-card options.</p></div>
+            <div><h2 className="text-lg font-medium" id="plans-summary">Free to start. Pro when it helps.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Free includes the daily log, Proof Tree, public profile, and share cards. Pro adds curated portfolios, deeper progress insights, and more ways to share.</p></div>
             <Link className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control border border-white/[0.1] px-4 text-xs font-medium hover:bg-white/[0.04]" href="/pricing">Compare plans <ArrowRight size={14} /></Link>
           </div>
         </section>
-        <section className="mt-16 grid gap-3 sm:grid-cols-2" aria-labelledby="faq-title">
-          <h2 className="text-xl font-medium sm:col-span-2" id="faq-title">A few common questions</h2>
-          {[
-            ["Do I have to post every day?", "No. Proof is a gentle record, not a score. Rest is part of the work."],
-            ["Can I see an example before making an account?", "Yes. Take a look at the small example below to see how a daily entry can work."],
-            ["Who can see my ships?", "Ships on a public profile can be seen by anyone. Your account log is protected by account-level access rules."],
-            ["Is there a paid plan?", "Pro is coming soon. Proof is free to use today, and you can join the waitlist on the pricing page."],
-          ].map(([question, answer]) => (
-            <article className="rounded-card border border-white/[0.08] bg-surface p-4" key={question}><h3 className="text-sm font-medium">{question}</h3><p className="mt-2 text-xs leading-5 text-muted">{answer}</p></article>
-          ))}
-        </section>
-        <section className="mt-16 overflow-hidden rounded-card border border-white/[0.08] bg-surface" aria-labelledby="founder-note-title">
-          <div className="grid lg:grid-cols-[0.72fr_1.28fr]">
-            <div className="flex flex-col justify-between border-b border-white/[0.08] bg-white/[0.02] p-6 sm:p-8 lg:border-b-0 lg:border-r">
+        <LandingFaq />
+        <section className="relative mt-20 overflow-hidden rounded-[28px] border border-indigo-200/[0.12] bg-[#111119]" aria-labelledby="founder-note-title">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-32 size-80 rounded-full bg-indigo-400/[0.08] blur-3xl" />
+          <div className="relative grid lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="flex flex-col justify-between border-b border-white/[0.08] p-7 sm:p-10 lg:border-b-0 lg:border-r">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">A note from the founder</p>
-                <h2 className="mt-5 max-w-xs text-3xl font-semibold leading-[1.05] tracking-[-0.065em]" id="founder-note-title">Built between classes, for the long game.</h2>
+                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-indigo-200/75">A note from the founder</p>
+                <h2 className="mt-7 max-w-xs font-serif text-4xl font-normal leading-[1.12] tracking-[-0.04em] sm:text-5xl" id="founder-note-title">Built between classes, for the long game.</h2>
               </div>
-              <p className="mt-8 text-xs text-muted">Markens Rene <span className="px-1.5 text-white/20">/</span> Founder of Proof</p>
+              <div className="mt-10"><span aria-hidden="true" className="block h-px w-12 bg-indigo-200/50" /><p className="mt-4 text-sm font-medium">Markens Rene</p><p className="mt-1 text-[11px] text-muted">Founder of Proof</p></div>
             </div>
-            <div className="p-6 sm:p-8">
-              <p className="text-base leading-7 text-[#c5c5cc]">
+            <div className="p-7 sm:p-10 lg:p-12">
+              <span aria-hidden="true" className="font-serif text-5xl leading-none text-indigo-200/40">“</span>
+              <p className="mt-2 text-base leading-8 text-[#d7d7e1]">
                 Hello, my name is Markens. I’m 18 and a first-year student studying computer science at Wentworth Institute of Technology. I believe meaningful things are built one small, consistent step at a time—and that the work behind an idea deserves to be seen, not just the finished result.
               </p>
               <p className="mt-4 text-sm leading-7 text-muted">

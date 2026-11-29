@@ -221,9 +221,18 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         {initial.billingNotice && <p className="mt-3 rounded-control border border-amber-200/10 bg-amber-200/[0.04] p-3 text-xs leading-5 text-muted" role="status">{initial.billingNotice}</p>}
         <div className="mt-5 border-t border-white/[0.08] pt-5">
           <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{values.isPro ? "Proof Pro" : values.hasBilling ? "Proof Pro · payment needed" : "Proof Free"}</p><p className="mt-1 text-xs text-muted">{values.isPro ? "Your Pro features are active." : values.hasBilling ? "Manage your existing subscription." : "The essentials, always free."}</p></div><span className="rounded-full border border-white/[0.1] px-2.5 py-1 text-[10px] text-muted">{values.isPro ? "ACTIVE" : values.hasBilling ? "ACTION NEEDED" : "FREE"}</span></div>
+          <div className="mb-5 rounded-control border border-indigo-200/10 bg-indigo-200/[0.04] p-4">
+            <p className="text-xs font-medium text-indigo-100">Inside Proof Pro</p>
+            <ul className="mt-3 space-y-2 text-xs leading-5 text-muted">
+              <li>Curated, shareable project portfolios and story presentation</li>
+              <li>Project comparisons, analytics, and monthly growth insights</li>
+              <li>Project PDF export and personalized share cards</li>
+            </ul>
+            {values.isPro && <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs"><Link className="text-indigo-200 hover:text-white" href="/projects/portfolio">Curate portfolio ↗</Link><Link className="text-indigo-200 hover:text-white" href="/analytics">View insights ↗</Link></div>}
+          </div>
           {values.hasBilling ? <PortalButton /> : values.isPro ? <p className="text-xs leading-5 text-muted">Pro access is included with your account.</p> : (
             <>
-              <p className="mb-4 text-xs leading-6 text-muted">Turn project updates into a portfolio, feature your best work, and see the patterns behind your progress.</p>
+              <p className="mb-4 text-xs leading-6 text-muted">Pro is coming soon. Join the waitlist to hear when it opens.</p>
               <Link className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-[#7476ff]" href="/pricing">Explore Pro <ArrowUpRight size={14} /></Link>
             </>
           )}

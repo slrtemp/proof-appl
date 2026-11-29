@@ -69,6 +69,8 @@ Checkout and the billing portal require an authenticated Supabase user. A past-d
 - The Proof Tree grows category-colored leaves from the shipping log and appears on the dashboard and public profile. Pro adds a monthly canopy report with month-over-month growth, strongest work lane, and next milestone alongside 30, 90, and 365-day shipping analytics, builder XP, levels, and milestone badges. Analytics do not track profile visitors.
 - A signed-in account starts with its own database-backed log; the landing-page example is illustrative, not an account.
 - Projects and updates are separate from daily ships. Publishing exposes the project and all its updates on a public profile. Pro members can feature projects, choose presentation styles, and print or save a project as a PDF; exports can include private work.
+- Pro members can create a shareable portfolio from up to 20 published projects. The selection and order are encoded in the link, so changing them creates a new link rather than updating an existing one. Links only show projects that remain public while the profile and Pro access are active.
+- Pro analytics compare project-update counts in adjacent 30, 90, or 365-day UTC windows. Project updates are counted separately from daily ships.
 
 ### Optional email reminders
 
@@ -87,5 +89,7 @@ Signed-in users can export account data, including projects and updates, as JSON
 npm run typecheck
 npm run build
 ```
+
+The focused Pro feature tests require Node.js 22.18 or later: `node --test tests/pro-features.test.mjs`.
 
 The build and server-rendered public pages work without Supabase or Stripe credentials. Sign-in, account persistence, checkout, portal, reminders, and signed webhook delivery need real provider configuration for end-to-end testing.

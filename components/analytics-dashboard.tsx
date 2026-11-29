@@ -4,13 +4,15 @@ import { useMemo, useState } from "react";
 import { Download, TrendingDown, TrendingUp } from "lucide-react";
 
 import { CATEGORY_COLORS, CATEGORIES, type Ship } from "@/lib/types";
+import { projectInsights, type InsightProject, type InsightUpdate } from "@/lib/project-insights";
 
 const RANGES = [30, 90, 365] as const;
 type RangeDays = (typeof RANGES)[number];
 
-export function AnalyticsDashboard({ ships, today }: { ships: Ship[]; today: string }) {
+export function AnalyticsDashboard({ ships, today, projects, projectUpdates }: { ships: Ship[]; today: string; projects: InsightProject[]; projectUpdates: InsightUpdate[] }) {
   const [range, setRange] = useState<RangeDays>(30);
   const report = useMemo(() => buildReport(ships, today, range), [ships, today, range]);
+  const projectReport = useMemo(() => projectInsights(projects, projectUpdates, today, range), [projects, projectUpdates, today, range]);
 
   function downloadReport() {
     const rows = [
@@ -54,6 +56,14 @@ export function AnalyticsDashboard({ ships, today }: { ships: Ship[]; today: str
         </div>
       </section>
 
+      <section className="mb-4 rounded-card border border-indigo-200/15 bg-[#15151d] p-5 sm:p-6" aria-labelledby="project-insights-title">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="text-[10px] uppercase tracking-[0.15em] text-indigo-200/70">A wider view</p><h2 className="mt-2 text-lg font-medium" id="project-insights-title">Where your projects moved.</h2><p className="mt-2 text-xs leading-5 text-muted">Project updates in the last {range} days, compared with the {range} days before. Quiet periods are part of the work, too.</p></div>
+          <p className="text-xs text-muted"><span className="text-lg font-medium text-foreground">{projectReport.currentUpdates}</span> {projectReport.currentUpdates === 1 ? "update" : "updates"} across {projectReport.activeProjects} {projectReport.activeProjects === 1 ? "project" : "projects"}</p>
+        </div>
+        {projectReport.rows.length ? <ul className="mt-5 border-t border-white/[0.08]">{projectReport.rows.map((project) => <li className="flex items-center justify-between gap-4 border-b border-white/[0.08] py-3" key={project.id}><span className="min-w-0 break-words text-sm">{project.title}</span><span className="shrink-0 text-right text-xs text-muted"><span className="text-foreground">{project.current} now</span><span className="mx-2 text-white/20">/</span>{project.previous} before</span></li>)}</ul> : <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-5 text-muted">No project updates in these periods yet. Add an update to a project and it will appear here.</p>}
+      </section>
+
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         <Metric label={`Ships · ${range} days`} value={report.currentShips.length} comparison={compareText(report.currentShips.length, report.previousShips.length)} />
         <Metric label="Consistency" value={`${report.consistency}%`} comparison={compareText(report.consistency - report.previousConsistency, 0, " pp")} />
@@ -73,7 +83,7 @@ export function AnalyticsDashboard({ ships, today }: { ships: Ship[]; today: str
         </div>
         <div className="flex h-40 items-end gap-1.5 sm:gap-2" role="img" aria-label={`${report.bucketLabel} chart showing ships over the selected ${range}-day period`}>
           {report.buckets.map((bucket) => (
-            <div className="group flex h-full min-w-0 flex-1 flex-col justify-end" key={bucket.label} title={`${bucket.label}: ${bucket.count} ${bucket.count === 1 ? "ship" : "ships"}`}>
+            <div className="group flex h-full min-w-0 flex-1 flex-col justify-end" key={bucket.start} title={`${bucket.label}: ${bucket.count} ${bucket.count === 1 ? "ship" : "ships"}`}>
               <span className={`w-full rounded-t-sm transition-colors ${bucket.count ? "bg-indigo-400/60 group-hover:bg-indigo-300" : "bg-white/[0.06]"}`} style={{ height: `${Math.max(bucket.count ? 10 : 3, (bucket.count / report.maxBucketCount) * 100)}%` }} />
             </div>
           ))}
@@ -165,7 +175,7 @@ function buildReport(ships: Ship[], today: string, range: RangeDays) {
     const count = currentShips.filter((ship) => ship.shipped_on >= bucketStart && ship.shipped_on <= bucketEnd).length;
     const date = new Date(`${bucketStart}T12:00:00.000Z`);
     const label = new Intl.DateTimeFormat("en", { month: "short", day: range === 30 ? "numeric" : undefined, timeZone: "UTC" }).format(date);
-    return { label, count };
+    return { start: bucketStart, label, count };
   });
 
   return {

@@ -91,6 +91,32 @@ button, input, textarea, select {
   animation: landing-journey 9s ease-in-out infinite;
 }
 
+.landing-float {
+  animation: landing-float 8s ease-in-out infinite;
+}
+
+.landing-faq {
+  background: linear-gradient(120deg, #dceafa, #e8def5 55%, #d9e8f7);
+}
+
+.landing-faq-window { overflow: hidden; }
+.landing-faq-track { display: flex; width: max-content; animation: landing-faq-slide 60s linear infinite; }
+.landing-faq-group { display: flex; flex: none; gap: 12px; padding-right: 12px; }
+.landing-faq-card { width: min(290px, 76vw); min-height: 145px; }
+.landing-faq-window:hover .landing-faq-track,
+.landing-faq-window:focus-within .landing-faq-track,
+.landing-faq-window[data-paused="true"] .landing-faq-track { animation-play-state: paused; }
+
+@keyframes landing-faq-slide {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
 @keyframes landing-hue {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
@@ -104,6 +130,10 @@ button, input, textarea, select {
 
 @media (prefers-reduced-motion: reduce) {
   .landing-journey-marker { display: none; }
+  .landing-faq-track { display: block; animation: none; width: auto; }
+  .landing-faq-group { flex-wrap: wrap; width: 100%; padding: 0 24px; }
+  .landing-faq-card { flex: 1 1 240px; width: auto; }
+  .landing-faq-copy, .landing-faq-toggle { display: none; }
 }
 
 ::selection {

@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/server";
 import type { Ship } from "@/lib/types";
 import { getUserSubscription, hasProAccess } from "@/lib/billing";
+import type { InsightProject, InsightUpdate } from "@/lib/project-insights";
 
 export default async function AnalyticsPage() {
   const supabase = await createClient();
@@ -25,6 +26,36 @@ export default async function AnalyticsPage() {
   const ships = (accountShips ?? []) as Ship[];
 
   const today = new Date().toISOString().slice(0, 10);
+  const projects: InsightProject[] = [];
+  const updates: InsightUpdate[] = [];
+  if (isPro) {
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase.from("projects").select("id,title").eq("user_id", user.id).order("id").range(offset, offset + 999);
+      if (error) {
+        console.error("Could not load projects for insights.", error);
+        throw new Error("Could not load your project insights.");
+      }
+      projects.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    const since = new Date(`${today}T00:00:00.000Z`);
+    since.setUTCDate(since.getUTCDate() - 729);
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase.from("project_updates")
+        .select("project_id,created_at,projects!inner(user_id)")
+        .eq("projects.user_id", user.id)
+        .gte("created_at", since.toISOString())
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(offset, offset + 999);
+      if (error) {
+        console.error("Could not load project updates for insights.", error);
+        throw new Error("Could not load your project insights.");
+      }
+      updates.push(...(data ?? []).map(({ project_id, created_at }) => ({ project_id, created_at })));
+      if (!data || data.length < 1000) break;
+    }
+  }
   const dailyCounts = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(`${today}T12:00:00.000Z`);
     date.setUTCDate(date.getUTCDate() - (29 - index));
@@ -57,7 +88,7 @@ export default async function AnalyticsPage() {
             </div>
           </section>
         ) : (
-          <AnalyticsDashboard ships={ships} today={today} />
+          <AnalyticsDashboard projects={projects} projectUpdates={updates} ships={ships} today={today} />
         )}
       </main>
     </AppShell>
