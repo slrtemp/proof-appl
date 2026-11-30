@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const questions = [
   ["Do I have to post every day?", "No. Proof is a gentle record, not a score. Rest is part of the work."],
-  ["Can I see an example before making an account?", "Yes. Take a look at the small example below to see how a daily entry can work."],
+  ["Can I see an example before making an account?", "Yes. Explore the example above to see how a daily entry can work."],
   ["Who can see my ships?", "Ships on a public profile can be seen by anyone. Your account log is protected by account-level access rules."],
   ["Is there a paid plan?", "Pro is coming soon. Proof is free to use today, and you can join the waitlist on the pricing page."],
 ];

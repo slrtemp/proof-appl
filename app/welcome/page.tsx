@@ -1,16 +1,30 @@
 import Link from "next/link";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { LandingFaq } from "@/components/landing-faq";
+import { LandingWalkthrough } from "@/components/landing-walkthrough";
+import { PortfolioPreview } from "@/components/portfolio-preview";
+import { ProofTree } from "@/components/proof-tree";
 import { getSiteUrl } from "@/lib/site-url";
+import { CATEGORIES, type Ship } from "@/lib/types";
 import { getViewer } from "@/lib/viewer";
+
+const exampleShips: Ship[] = Array.from({ length: 28 }, (_, index) => ({
+  id: `example-${index}`,
+  user_id: "example",
+  body: "An illustrative ship",
+  category: CATEGORIES[index % CATEGORIES.length],
+  link: null,
+  shipped_on: "2026-01-01",
+  created_at: "2026-01-01T00:00:00Z",
+}));
 
 export default async function WelcomePage() {
   const { user } = await getViewer();
   return (
     <AppShell marketing>
-      <main className="mx-auto max-w-[1080px] px-5 py-12 sm:px-8 sm:py-20">
+      <main className="landing-page mx-auto max-w-[1180px] overflow-hidden px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -25,44 +39,35 @@ export default async function WelcomePage() {
             }),
           }}
         />
-        <section className="grid items-center gap-12 lg:grid-cols-[1fr_430px] lg:gap-16">
-          <div>
-            <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-indigo-300/15 bg-indigo-300/[0.06] px-3 text-[11px] font-medium text-indigo-100/80"><Sparkles size={13} /> A daily log for people who build</p>
-            <h1 className="mt-6 max-w-[660px] text-[46px] font-semibold leading-[1.02] tracking-[-0.075em] sm:text-[64px]">The work behind<br />the win, <span className="landing-highlight">remembered.</span></h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-muted">Proof is a calm home for the work that usually goes unseen. Capture one small ship each day, watch your progress take shape, and share the story when you’re ready.</p>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-muted">For indie makers, builders, designers, and students shipping things—one small step at a time.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link className="inline-flex min-h-12 items-center gap-2 rounded-control bg-accent px-5 text-sm font-medium text-white shadow-lg shadow-indigo-950/40 transition-all hover:-translate-y-px hover:bg-[#7476ff]" href={user ? "/" : "/login"}>{user ? "Go to your dashboard" : "Enter Proof"} <ArrowRight size={15} /></Link>
-              <Link className="inline-flex min-h-12 items-center gap-2 rounded-control border border-white/[0.1] px-5 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.04]" href="#preview">See how it works</Link>
+        <section className="landing-hero relative grid items-center gap-12 pb-12 lg:min-h-[610px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:pb-20">
+          <div className="relative z-10">
+            <p className="landing-eyebrow inline-flex items-center gap-2"><span className="landing-pulse size-2 rounded-full bg-indigo-300" /> A daily log for people who build</p>
+            <h1 className="landing-hero-title mt-7 max-w-[650px]">The work behind<br />the win, <span className="landing-highlight italic">remembered.</span></h1>
+            <p className="mt-6 max-w-[470px] text-base leading-7 text-[#b3b3c0] sm:text-lg sm:leading-8">Proof is a calm home for the work that usually goes unseen. Capture the small ships, watch your progress take shape, and share the story when you’re ready.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link className="landing-primary inline-flex min-h-[52px] items-center justify-center gap-4 rounded-full bg-[#d7d9ff] px-6 text-sm font-semibold text-[#24243c] transition-colors hover:bg-white" href={user ? "/" : "/login"}>{user ? "Go to your dashboard" : "Enter Proof"} <ArrowUpRight size={16} /></Link>
+              <Link className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-medium text-[#e1e1e8] transition-colors hover:border-white/30 hover:bg-white/[0.04]" href="#preview">See how it works <ArrowDown size={14} /></Link>
             </div>
-            <p className="mt-4 text-[11px] text-muted">Free for the essentials <span className="px-1.5 text-white/20">·</span> No card required</p>
-            <div className="mt-7 max-w-md border-t border-white/[0.08] pt-4" aria-label="How Proof works: log a ship, grow your tree, share your story">
-              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">From small steps to a story</p>
-              <div className="relative mt-3 grid grid-cols-3 text-[11px] text-indigo-100/80">
-                <span>01 <span className="text-muted">/</span> Log a ship</span>
-                <span>02 <span className="text-muted">/</span> Grow your tree</span>
-                <span>03 <span className="text-muted">/</span> Share your story</span>
-              </div>
-              <div aria-hidden="true" className="relative mt-3 h-px bg-white/[0.08]"><span className="landing-journey-marker absolute top-0 h-px w-1/3 bg-indigo-300/75" /></div>
+            <p className="mt-5 text-xs text-[#9999aa]">Free for the essentials <span className="px-2 text-white/20">·</span> No card required</p>
+          </div>
+          <div className="landing-hero-art relative mx-auto w-full max-w-[480px]">
+            <div aria-hidden="true" className="landing-orbit landing-orbit-one" />
+            <div aria-hidden="true" className="landing-orbit landing-orbit-two" />
+            <div className="landing-tree-card landing-float relative">
+              <div className="mb-3 flex items-center justify-between px-1 text-[10px] uppercase tracking-[0.15em] text-[#aaaac0]"><span>A living record</span><span>Illustrative example</span></div>
+              <ProofTree ships={exampleShips} />
+              <div className="landing-tree-note absolute -bottom-5 right-1 rounded-[15px] border border-white/15 bg-[#20202e] px-4 py-3 text-xs text-[#dadae7] shadow-xl sm:-right-5"><span className="mr-2 text-indigo-200">✳</span> Small ships add up.</div>
             </div>
           </div>
-          <div className="landing-float relative overflow-hidden rounded-card border border-white/[0.09] bg-gradient-to-b from-[#17171d] to-surface p-5 shadow-2xl shadow-black/30">
-            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-300/70 to-transparent" />
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-200/70">A little progress, every day</p>
-            <p className="mt-10 max-w-xs text-3xl font-medium leading-tight tracking-[-0.06em]">The work is the story.</p>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">Keep a record of the steps, not just the finish line.</p>
-            <div className="mt-10 flex items-center gap-3 border-t border-white/[0.07] pt-5 text-xs text-muted"><span className="grid size-8 place-items-center rounded-full bg-indigo-300/10 text-indigo-200"><Check size={14} /></span> Made for the work in progress</div>
-          </div>
         </section>
-        <section className="mt-20 grid scroll-mt-24 gap-3 border-t border-white/[0.08] pt-8 sm:grid-cols-3" id="about">
-          {[["01", "Ship daily", "One honest sentence. A link if you want. That’s the whole ritual."], ["02", "See the pattern", "A streak and a year of activity, without turning your life into a scoreboard."], ["03", "Share what matters", "A clean public page and share card. No performative productivity." ]].map(([number, title, text]) => (
-            <article className="rounded-card border border-white/[0.07] bg-white/[0.015] p-5 transition-colors hover:border-white/[0.12] hover:bg-white/[0.025]" key={number}><p className="text-[10px] font-medium tracking-[0.14em] text-indigo-200/70">{number} <span className="text-white/25">/ 03</span></p><h2 className="mt-4 text-base font-medium tracking-[-0.03em]">{title}</h2><p className="mt-2 text-sm leading-6 text-muted">{text}</p></article>
-          ))}
+        <section className="landing-manifesto scroll-mt-24 border-y border-white/[0.1] py-8 sm:py-10" id="about">
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="landing-eyebrow">For the work in progress</p><p className="mt-3 max-w-[700px] font-serif text-[28px] leading-[1.2] text-[#dcdce7] sm:text-[37px]">The big moments matter. <span className="text-[#9090a5]">So does everything that gets you there.</span></p></div><p className="max-w-[240px] text-xs leading-6 text-[#a2a2b1]">For makers, designers, students, and anyone building something that matters to them.</p></div>
         </section>
-        <section className="mt-16 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-7" aria-labelledby="plans-summary">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div><h2 className="text-lg font-medium" id="plans-summary">Free to start. Pro when it helps.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Free includes the daily log, Proof Tree, public profile, and share cards. Pro adds curated portfolios, deeper progress insights, and more ways to share.</p></div>
-            <Link className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control border border-white/[0.1] px-4 text-xs font-medium hover:bg-white/[0.04]" href="/pricing">Compare plans <ArrowRight size={14} /></Link>
+        <div className="mt-20 sm:mt-28"><LandingWalkthrough /></div>
+        <section className="landing-pro relative mt-20 overflow-hidden rounded-[30px] border border-indigo-200/15 p-7 sm:mt-28 sm:p-12" aria-labelledby="plans-summary">
+          <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div><p className="landing-eyebrow inline-flex items-center gap-2"><Sparkles size={13} /> A little more room / Proof Pro</p><h2 className="landing-section-heading mt-5" id="plans-summary">Your work deserves<br /><em>to go further.</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#b0b0c1]">Curate the projects you’re proud of, see the progress behind them, and share a story that feels like yours.</p><div className="mt-6 border-y border-white/10 py-4 text-xs leading-6 text-[#adadbf]">Free for the essentials. Pro is coming soon.</div><Link className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#dedfff] px-5 text-sm font-semibold text-[#292940] transition-colors hover:bg-white" href="/pricing">Explore Proof Pro <ArrowUpRight size={15} /></Link></div>
+            <PortfolioPreview />
           </div>
         </section>
         <LandingFaq />
@@ -88,15 +93,9 @@ export default async function WelcomePage() {
             </div>
           </div>
         </section>
-        <section className="mt-16 scroll-mt-24 border-t border-white/[0.08] pt-8" id="preview" aria-labelledby="preview-title">
-          <div className="grid gap-6 sm:grid-cols-[1fr_1.1fr] sm:items-center">
-            <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/70">A glimpse inside</p><h2 className="mt-3 text-3xl font-semibold tracking-[-0.06em]" id="preview-title">One small step, captured.</h2><p className="mt-3 max-w-sm text-sm leading-6 text-muted">An example of a daily entry. Your own space grows with the work you choose to record.</p></div>
-            <div className="rounded-card border border-white/[0.08] bg-surface p-6"><p className="text-[10px] uppercase tracking-[0.14em] text-muted">Example entry</p><p className="mt-4 text-lg leading-7 tracking-[-0.03em]">Turned an early idea into a first working version.</p><div className="mt-5 flex items-center gap-2 text-xs text-indigo-200/80"><Check size={14} /> A step worth remembering</div></div>
-          </div>
-        </section>
-        <div className="mt-14 flex flex-col justify-between gap-4 rounded-card border border-white/[0.08] bg-surface p-6 sm:flex-row sm:items-center">
-          <div><h2 className="text-lg font-medium tracking-[-0.04em]">Start with the thing you did today.</h2><p className="mt-1 text-sm text-muted">No backlog. No setup. Just one ship.</p></div>
-          <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-white hover:bg-[#7476ff]" href={user ? "/" : "/login"}>{user ? "Go to your dashboard" : "Enter Proof"} <ArrowRight size={15} /></Link>
+        <div className="landing-final mt-20 flex flex-col items-start justify-between gap-7 rounded-[28px] border border-white/[0.08] px-7 py-10 sm:flex-row sm:items-end sm:px-10 sm:py-12">
+          <div><p className="landing-eyebrow">Whenever you&apos;re ready</p><h2 className="mt-3 font-serif text-4xl leading-[1.08] sm:text-5xl">Start with the thing<br /><em className="text-indigo-200">you did today.</em></h2><p className="mt-4 text-sm text-[#aaaab9]">No backlog. No setup. Just one ship.</p></div>
+          <Link className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#d7d9ff] px-6 text-sm font-semibold text-[#24243c] hover:bg-white" href={user ? "/" : "/login"}>{user ? "Go to your dashboard" : "Enter Proof"} <ArrowRight size={15} /></Link>
         </div>
       </main>
     </AppShell>
