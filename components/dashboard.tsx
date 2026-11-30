@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Award, BookOpen, CalendarDays, Check, Code2, Flame, Link2, LockKeyhole, Megaphone, Palette, Plus, Rocket, Sparkles, X, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, Code2, Link2, Megaphone, Palette, Plus, Rocket, Sparkles, X, Zap, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ProofTree } from "@/components/proof-tree";
@@ -230,31 +229,21 @@ export function Dashboard({
   }
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 py-8 sm:px-8 sm:py-10">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
-        <div className="min-w-0 space-y-9">
-          <section className="relative overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#15151b] via-[#101012] to-[#101014] px-6 py-7 sm:px-8 sm:py-9">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full bg-indigo-500/[0.12] blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 size-56 rounded-full bg-sky-400/[0.05] blur-3xl" />
-            <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div>
-                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-200/75">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
-                <h1 className="max-w-xl text-[34px] font-semibold leading-[1.04] tracking-[-0.065em] sm:text-[44px]">You&apos;re building<br className="hidden sm:block" /> something that matters.</h1>
-                <p className="mt-3 max-w-md text-sm leading-6 text-muted">It doesn&apos;t have to be perfect or finished today. Give yourself credit for the part you moved forward.</p>
-            </div>
-              <Link className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-control border border-white/[0.1] bg-white/[0.035] px-4 text-xs font-medium text-foreground transition-colors hover:border-indigo-200/25 hover:bg-white/[0.06]" href={`/${profile.username}`}>
-                Your public page <ArrowUpRight size={14} />
-            </Link>
-            </div>
-            <div className="relative mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.07] pt-4 text-[11px] text-muted">
-              <span className="inline-flex items-center gap-2"><Check className="text-emerald-200/80" size={13} /> {stats.total} ships logged</span>
-              <span>A record of the work, at your own pace.</span>
-            </div>
-          </section>
+    <main className="mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.08] pb-8">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/75">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
+          <h1 className="mt-4 font-serif text-[38px] leading-[1.08] sm:text-[52px]">Your work, <em className="text-indigo-200">in progress.</em></h1>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-[#a6a6b5] sm:text-base">The work doesn&apos;t need to be finished to be worth remembering.</p>
+        </div>
+        <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.1] px-4 text-sm text-[#c8c8d4] transition-colors hover:border-indigo-200/25 hover:text-white" href={`/${profile.username}`}>Your public page <ArrowUpRight size={15} /></Link>
+      </header>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-12">
+        <div className="min-w-0 space-y-10">
 
           <motion.section
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-card border border-indigo-200/[0.13] bg-gradient-to-br from-[#17171d] via-surface to-[#111116] p-5 shadow-xl shadow-black/10 sm:p-6"
+            className="relative overflow-hidden rounded-[24px] border border-indigo-200/[0.14] bg-[#15151c] p-5 shadow-xl shadow-black/10 sm:p-8"
             initial={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             aria-labelledby="log-title"
@@ -264,9 +253,9 @@ export function Dashboard({
             <div className="relative">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-200/75">{existingTodayShip ? "Today’s entry" : "Daily proof"}</p>
-                  <h2 className="mt-1.5 text-lg font-medium sm:text-xl" id="log-title">{existingTodayShip ? "Keep today’s progress current." : "What moved forward today?"}</h2>
-                  <p className="mt-1 text-xs leading-5 text-muted">Capture one thing you’ll be glad you finished.</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-indigo-200/75">{existingTodayShip ? "Today’s entry" : "A moment for your work"}</p>
+                  <h2 className="mt-2 text-xl font-medium sm:text-2xl" id="log-title">{existingTodayShip ? "Keep today’s progress current." : "What moved forward today?"}</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted">One small step is enough.</p>
                 </div>
                 <span className="hidden rounded-full border border-white/[0.08] bg-black/10 px-2.5 py-1.5 text-[10px] text-muted sm:block">Ctrl + Enter</span>
               </div>
@@ -282,7 +271,7 @@ export function Dashboard({
               <form onSubmit={submitShip}>
                 <label className="sr-only" htmlFor="ship-body">What moved forward today?</label>
                 {isRestDay && <p className="mb-3 rounded-control border border-white/[0.08] bg-background p-3 text-xs leading-5 text-muted" role="status">Today is marked as a rest day. You can remove it below if you want to log a ship instead.</p>}
-                <div className="group rounded-card border border-white/[0.1] bg-[#0c0d12] p-1.5 transition-colors focus-within:border-indigo-300/40">
+                <div className="group rounded-[18px] border border-white/[0.1] bg-[#0c0d12] p-1.5 transition-colors focus-within:border-indigo-300/40">
                 <div className="flex items-center justify-between px-3 pt-2.5 text-[10px] font-medium uppercase tracking-[0.14em] text-indigo-200/65">
                   <span>Your daily entry</span><span className="normal-case tracking-normal text-muted">One step is enough</span>
                 </div>
@@ -312,7 +301,7 @@ export function Dashboard({
                     return (
                       <button
                         aria-pressed={selected}
-                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-[background-color,border-color,color,transform] hover:-translate-y-px ${selected ? "text-foreground" : "border-white/[0.08] bg-black/10 text-muted hover:border-white/[0.16] hover:text-foreground"}`}
+                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-[background-color,border-color,color,transform] hover:-translate-y-px ${selected ? "text-foreground" : "border-white/[0.08] bg-black/10 text-muted hover:border-white/[0.16] hover:text-foreground"}`}
                         key={option}
                         onClick={() => setCategory((current) => current === option ? "" : option)}
                         style={selected ? { color, borderColor: `${color}70`, backgroundColor: `${color}18` } : undefined}
@@ -354,10 +343,15 @@ export function Dashboard({
                 </div>
               )}
               {error && <p className="mt-3 text-xs text-red-300" role="alert">{error}</p>}
-              {!error && <p className="mt-3 text-[10px] text-muted/80">One entry each day. You can update it as the day unfolds.</p>}
+              {!error && <p className="mt-3 text-xs leading-5 text-muted">One entry each day. You can update it as the day unfolds.</p>}
             </form>
             </div>
           </motion.section>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
+            <p className="text-xs leading-5 text-muted">Rest is part of the work <span className="text-white/20">·</span> {restDays.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length}/2 rest days used this month</p>
+            <button className="inline-flex min-h-11 items-center text-xs font-medium text-indigo-200 hover:text-white disabled:opacity-60" disabled={restSubmitting} onClick={() => void toggleRestDay()} type="button">{restSubmitting ? "Saving…" : isRestDay ? "Remove today’s rest day" : "Mark today as a rest day"}</button>
+          </div>
 
           <ProofTree ships={sortedShips} />
 
@@ -372,24 +366,18 @@ export function Dashboard({
             </div>
             {sortedShips.length ? (
               <div>
-              <div className="grid gap-2.5 sm:grid-cols-2" id="recent-ships-list">
+              <div className="grid gap-x-6 border-t border-white/[0.08] sm:grid-cols-2" id="recent-ships-list">
                 {sortedShips.slice(0, showMoreShips ? 8 : 4).map((ship, index) => (
                   <motion.article
                     animate={{ opacity: 1, y: 0 }}
-                    className="group relative flex min-w-0 gap-3 overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4 transition-colors hover:border-white/[0.13]"
+                    className="group relative flex min-w-0 gap-3 border-b border-white/[0.08] py-5"
                     initial={{ opacity: 0, y: 5 }}
                     key={ship.id}
                     transition={{ duration: 0.18, delay: Math.min(index * 0.025, 0.15), ease: "easeOut" }}
                   >
-                    <div aria-hidden="true" className="absolute bottom-4 left-0 top-4 w-[2px] rounded-r-full opacity-75" style={{ backgroundColor: CATEGORY_COLORS[ship.category] }} />
-                    <div className="flex w-12 shrink-0 flex-col items-center pt-0.5 text-center">
-                      {ship.shipped_on === today
-                        ? <span className="grid size-7 place-items-center rounded-full bg-emerald-300/10 text-emerald-200"><Check size={14} /></span>
-                        : <CalendarDays className="mt-1 text-muted/80" size={15} />}
-                      <time className="mt-2 text-[9px] leading-4 text-muted" dateTime={ship.shipped_on}>{dateLabel(ship.shipped_on)}</time>
-                    </div>
+                    <time className="w-16 shrink-0 pt-1 text-xs leading-5 text-muted" dateTime={ship.shipped_on}>{ship.shipped_on === today ? "Today" : dateLabel(ship.shipped_on)}</time>
                     <div className="min-w-0 flex-1">
-                      <p className="break-words text-sm leading-6 text-foreground">{ship.body}</p>
+                      <p className="break-words text-[15px] leading-6 text-foreground">{ship.body}</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full border px-2.5 py-1 text-[10px] font-medium" style={{ color: CATEGORY_COLORS[ship.category], borderColor: `${CATEGORY_COLORS[ship.category]}40`, backgroundColor: `${CATEGORY_COLORS[ship.category]}12` }}>{ship.category}</span>
                         {ship.link && <a className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 text-[10px] text-muted transition-colors hover:border-white/[0.16] hover:text-foreground" href={ship.link} rel="noopener noreferrer ugc" target="_blank">View work <ArrowUpRight size={11} /></a>}
@@ -407,71 +395,36 @@ export function Dashboard({
           </section>
         </div>
 
-        <aside className="space-y-4 lg:pt-1">
+        <aside className="space-y-7 lg:pt-1">
           <section className="border-t border-indigo-200/25 pt-5" aria-labelledby="projects-title">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p>
-            <h2 className="mt-2 text-xl font-medium" id="projects-title">Give your work a story.</h2>
-            <p className="mt-3 text-xs leading-6 text-muted">Collect the steps behind a project and share them when you&apos;re ready.</p>
-            <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-indigo-200 hover:text-white" href="/projects">Explore your projects <ArrowRight size={14}/></Link>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p>
+            <h2 className="mt-3 font-serif text-2xl" id="projects-title">Give your work a story.</h2>
+            <p className="mt-3 text-sm leading-6 text-muted">Collect the steps behind a project and share them when you&apos;re ready.</p>
+            <Link className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-indigo-200 hover:text-white" href="/projects">Explore your projects <ArrowRight size={14}/></Link>
           </section>
-          <section className="overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#17171d] via-surface to-[#111113] p-5" aria-labelledby="stats-title">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">Your momentum</p>
-                <h2 className="mt-1.5 text-sm font-medium" id="stats-title">Progress, at a glance</h2>
+          <section className="rounded-[20px] border border-white/[0.08] bg-surface p-5" aria-label="Last 7 days">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/75">A little look back</p>
+            <p className="mt-3 text-lg font-medium">{recap.total} {recap.total === 1 ? "ship" : "ships"} in the last 7 days</p>
+            <p className="mt-1 text-xs leading-5 text-muted">{formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>
+            <details className="mt-4 border-t border-white/[0.08] pt-2">
+              <summary className="min-h-11 cursor-pointer py-3 text-xs font-medium text-muted hover:text-foreground">See your recap</summary>
+              <div className="space-y-2 pb-1 text-xs leading-5 text-muted">
+                <p>{stats.total} ships logged · {stats.current} day current streak</p>
+                {recap.byCategory.length > 0 && <p>{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
+                {recapComparison && <p>{recapComparison}</p>}
+                <p>Best streak this week: {recap.bestStreak} days</p>
+                {recap.goalLine ? <p className="text-foreground/80">{recap.goalLine}</p> : <Link className="inline-block text-indigo-200/80 hover:text-indigo-100" href="/settings">Add a goal in Settings</Link>}
               </div>
-              <span className="grid size-9 place-items-center rounded-full border border-orange-200/10 bg-orange-200/[0.05]"><Flame className="text-orange-200/80" size={15} /></span>
-            </div>
-            <p className="text-xs text-muted">{stats.total} ships logged · {stats.current} day streak</p>
-            <div className="mt-4 border-t border-white/[0.07] pt-3">
-              <p className="text-[10px] leading-5 text-muted">A gentle record, not a score. Rest is part of the work.</p>
-              <button
-                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-white/[0.08] px-3 text-xs text-muted transition-colors hover:border-white/[0.15] hover:text-foreground disabled:opacity-60"
-                disabled={restSubmitting}
-                onClick={() => void toggleRestDay()}
-                type="button"
-              >
-                {restSubmitting ? "Saving…" : isRestDay ? "Remove today’s rest day" : "Mark today as a rest day"}
-              </button>
-              <p className="mt-1 text-center text-[10px] text-muted">{restDays.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length}/2 rest days used this month</p>
-            </div>
-          </section>
-
-          <section className="rounded-card border border-white/[0.08] bg-surface p-4" aria-label="Last 7 days">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-indigo-200/75">Last 7 days</p>
-            <p className="mt-1 text-[11px] text-muted">{formatRecapRange(recap)}</p>
-            <p className="mt-2 text-sm font-medium">{recap.total} {recap.total === 1 ? "ship" : "ships"} on {recap.activeDays} {recap.activeDays === 1 ? "day" : "days"}</p>
-            {recap.byCategory.length > 0 && <p className="mt-1 text-xs leading-5 text-muted">{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
-            {recapComparison && <p className="mt-1 text-xs text-muted">{recapComparison}</p>}
-            <p className="mt-1 text-xs text-muted">Best streak: {recap.bestStreak} days</p>
-            {recap.goalLine ? <p className="mt-2 text-xs leading-5 text-foreground/80">{recap.goalLine}</p> : <Link className="mt-2 inline-block text-xs text-indigo-200/80 hover:text-indigo-100" href="/settings">Add a goal in Settings</Link>}
+            </details>
           </section>
 
           {billingNotice &&  <p className="rounded-card border border-amber-200/10 bg-amber-200/[0.04] p-4 text-xs leading-5 text-muted" role="status">{billingNotice}</p>}
           {isPro && <details className="border-t border-white/[0.08] pt-4"><summary className="min-h-11 cursor-pointer text-xs font-medium text-muted hover:text-foreground">Your progress &amp; insights</summary><div className="space-y-4"><BuilderProgressCard progress={builderProgress} /><CanopyReportCard ships={ships} progress={builderProgress} today={today} /></div></details>}
 
-          <section className="rounded-card border border-white/[0.08] bg-gradient-to-br from-surface to-[#101012] p-5" aria-labelledby="profile-card-title">
-            <div className="flex items-center gap-3">
-              <div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[15px] border border-white/[0.09] bg-gradient-to-br from-indigo-300/15 to-elevated text-sm font-medium text-foreground">
-                {profile.avatar_url
-                  ? <Image alt="" className="size-full object-cover" height={44} src={profile.avatar_url} unoptimized width={44} />
-                  : profile.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
-              </div>
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-medium" id="profile-card-title">{profile.full_name}</h2>
-                <p className="truncate text-xs text-muted">@{profile.username}</p>
-              </div>
-            </div>
-            <p className="mt-3 text-xs leading-5 text-muted">{profile.bio}</p>
-            <Link className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control border border-white/[0.08] bg-white/[0.02] text-xs font-medium transition-colors hover:border-indigo-200/20 hover:bg-white/[0.04]" href={`/${profile.username}`}>
-              Preview public profile <ArrowUpRight size={13} />
-            </Link>
-          </section>
-
           {!isPro && (
             <section className="group block rounded-card border border-white/[0.08] bg-[#111113] p-5 transition-colors hover:border-white/[0.14]" aria-labelledby="pro-teaser-title">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="inline-flex items-center gap-2 text-xs font-medium" id="pro-teaser-title"><LockKeyhole size={14} className="text-muted" /> Proof Pro</h2>
+                <h2 className="text-sm font-medium" id="pro-teaser-title">Proof Pro</h2>
               </div>
               <p className="text-xs leading-5 text-muted">Feature your best projects, create a printable portfolio, and see the patterns behind your progress.</p>
               <p className="mt-3 text-[10px] leading-4 text-muted">{hasBilling ? "Update your payment method or subscription in the billing portal." : "Pro isn’t open yet. Join the waitlist and we’ll email you once."}</p>
