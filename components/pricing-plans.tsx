@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BarChart3, Check, Layers3, Sparkles } from "lucide-react";
+import { BarChart3, Check, Layers3, Sparkles } from "lucide-react";
 
 import { PortalButton } from "@/components/billing-button";
+import { PortfolioPreview } from "@/components/portfolio-preview";
 import { ProWaitlist } from "@/components/pro-waitlist";
 import { Button } from "@/components/ui/button";
 
@@ -50,38 +51,30 @@ export function PricingPlans({
       )}
       {billingNotice && <p className="mx-auto mt-4 max-w-xl rounded-control border border-amber-200/10 bg-amber-200/[0.04] p-3 text-center text-xs leading-5 text-muted" role="status">{billingNotice}</p>}
 
-      <div className="mx-auto mt-10 grid max-w-[900px] gap-4 md:grid-cols-[0.8fr_1.2fr] md:items-start">
-        <section className="rounded-card border border-white/[0.08] bg-surface p-6 sm:p-7 md:mt-8">
-          <p className="text-sm font-medium">Free</p>
-          <p className="mt-5 text-4xl font-semibold tracking-[-0.07em]">$0<span className="ml-1 text-sm font-normal tracking-normal text-muted">/ forever</span></p>
-          <p className="mt-2 text-xs text-muted">For your next small step.</p>
-          {signedIn && !isPro
-            ? <Button className="mt-6 w-full" disabled variant="secondary">{hasBilling ? "Billing issue" : "Current plan"}</Button>
-            : isPro
-              ? <p className="mt-6 min-h-11 py-3 text-center text-xs text-muted">Free essentials are always included.</p>
-              : <Link className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-control border border-white/[0.1] text-sm font-medium transition-colors hover:bg-white/[0.04]" href="/login">Start free</Link>}
-          <ul className="mt-7 space-y-3 text-xs text-muted">{["Daily shipping log", "Private projects and updates", "Public project stories", "Growing Proof tree", "Public profile", "Share cards"].map((feature) => <li className="flex items-center gap-2.5" key={feature}><Check className="text-foreground" size={14} />{feature}</li>)}</ul>
+      <div className="mx-auto mt-10 max-w-[1040px]">
+        <section className="landing-pro relative overflow-hidden rounded-[30px] border border-indigo-200/20 p-6 sm:p-10 lg:p-12" aria-labelledby="pro-plan-title">
+          <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_0.9fr]">
+            <div>
+              <p className="landing-eyebrow inline-flex items-center gap-2"><Sparkles size={15} /> Proof Pro / For the long game</p>
+              <h2 className="mt-6 max-w-lg font-serif text-[43px] font-normal leading-[1.04] tracking-[-0.045em] sm:text-[62px]" id="pro-plan-title">Give your work<br /><em className="text-indigo-200">a longer life.</em></h2>
+              <p className="mt-5 max-w-sm text-sm leading-7 text-[#b4b4c3]">A thoughtful portfolio and a clearer perspective on your progress. Nothing more to keep up with.</p>
+              <p className="mt-7 text-xs text-[#b5b5c5]">{isPro ? "Pro is active on your account." : hasBilling ? "Manage your existing subscription." : "Coming soon. Pricing isn’t final yet."}</p>
+              <div className="mt-3 max-w-md">{hasBilling ? <PortalButton /> : isPro ? <Button className="w-full" disabled variant="secondary">Pro active</Button> : <ProWaitlist />}</div>
+              {!isPro && !hasBilling && <p className="mt-3 text-[11px] leading-5 text-[#aaaabd]">Join the waitlist and we’ll email you once when Pro opens.</p>}
+            </div>
+            <PortfolioPreview />
+          </div>
+          <ul className="relative mt-14 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">{proFeatures.map((feature) => <li className="flex gap-3" key={feature.title}><span className="mt-0.5 text-indigo-200/80">{feature.icon}</span><span><span className="text-sm font-medium text-foreground">{feature.title}</span><span className="mt-2 block text-xs leading-6 text-[#aaaaba]">{feature.description}</span></span></li>)}</ul>
         </section>
-
-        <section className="relative overflow-hidden rounded-[26px] border border-indigo-200/20 bg-[#15151e] p-6 shadow-2xl shadow-black/20 sm:p-9">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-indigo-400/15 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 size-64 rounded-full bg-sky-400/[0.07] blur-3xl" />
-          <div className="relative">
-          <div className="flex flex-wrap items-center justify-between gap-3"><p className="inline-flex items-center gap-2 text-sm font-medium"><Sparkles size={15} className="text-indigo-200" /> Proof Pro</p><span className="rounded-full border border-indigo-200/15 bg-indigo-200/[0.06] px-2.5 py-1 text-[10px] font-medium text-indigo-100/80">FOR THE LONG GAME</span></div>
-          <h2 className="mt-8 max-w-sm font-serif text-4xl font-normal leading-[1.08] tracking-[-0.04em] sm:text-5xl">Give your work a longer life.</h2>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-muted">A thoughtful portfolio and a clearer perspective on your progress. Nothing more to keep up with.</p>
-          <div className="mt-7 rounded-[18px] border border-white/[0.09] bg-black/20 p-5" aria-label="Illustrative project portfolio">
-            <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.12em] text-indigo-200/70"><span>Selected work</span><span>Share your story <ArrowUpRight className="inline" size={12} /></span></div>
-            <p className="mt-5 border-b border-white/[0.08] pb-3 text-sm"><span className="mr-4 text-xs text-indigo-200/60">01</span> The idea that started it</p>
-            <p className="border-b border-white/[0.08] py-3 text-sm"><span className="mr-4 text-xs text-indigo-200/60">02</span> The work that made it real</p>
-            <p className="pt-4 text-xs text-muted">Your projects. Your order. Your story.</p>
-          </div>
-          <p className="mt-6 text-xs text-muted">{isPro ? "Pro is active on your account." : hasBilling ? "Manage your existing subscription." : "Coming soon. Pricing isn’t final yet."}</p>
-          <div className="mt-3">
-            {hasBilling ? <PortalButton /> : isPro ? <Button className="w-full" disabled variant="secondary">Pro active</Button> : <ProWaitlist />}
-          </div>
-          {!isPro && !hasBilling && <p className="mt-2 text-center text-[10px] text-muted">Join the waitlist and we’ll email you once when Pro opens.</p>}
-          <ul className="mt-7 space-y-5 border-t border-white/[0.08] pt-6 text-xs text-muted">{proFeatures.map((feature) => <li className="flex items-start gap-3" key={feature.title}><span className="mt-0.5 text-indigo-200/80">{feature.icon}</span><span><span className="font-medium text-foreground">{feature.title}</span><span className="mt-1 block leading-5">{feature.description}</span></span></li>)}</ul>
+        <section className="mt-5 rounded-[26px] border border-white/[0.08] bg-[#111113] p-6 sm:p-8" aria-labelledby="free-plan-title">
+          <div className="grid gap-8 md:grid-cols-[0.8fr_1fr_auto] md:items-center">
+            <div><p className="landing-eyebrow">The essentials / Always yours</p><h2 className="mt-3 text-2xl font-medium" id="free-plan-title">Proof Free <span className="ml-2 text-sm font-normal text-muted">$0 / forever</span></h2><p className="mt-2 text-xs leading-5 text-muted">Everything you need to begin.</p></div>
+            <ul className="grid gap-x-4 gap-y-3 text-xs text-[#aaaab7] sm:grid-cols-2">{["Daily shipping log", "Private projects and updates", "Public project stories", "Growing Proof tree", "Public profile", "Share cards"].map((feature) => <li className="flex items-center gap-2" key={feature}><Check className="shrink-0 text-indigo-200" size={14} />{feature}</li>)}</ul>
+            {signedIn && !isPro
+              ? <Button disabled variant="secondary">{hasBilling ? "Billing issue" : "Current plan"}</Button>
+              : isPro
+                ? <p className="text-xs text-muted">Free essentials are always included.</p>
+                : <Link className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm font-medium transition-colors hover:bg-white/[0.04]" href="/login">Start free</Link>}
           </div>
         </section>
       </div>

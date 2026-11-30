@@ -21,11 +21,11 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
 
   return (
     <AppShell marketing>
-      <main className="mx-auto max-w-[1040px] px-5 py-12 sm:px-8 sm:py-16">
+      <main className="mx-auto max-w-[1120px] px-5 py-12 sm:px-8 sm:py-16">
         <header className="mx-auto max-w-[650px] text-center">
-          <p className="text-xs font-medium text-muted">SIMPLE PLANS</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.07em] sm:text-5xl">Ship for free. Go Pro when it fits.</h1>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-muted">The habit stays yours. Pro gives your work a little more room to travel.</p>
+          <p className="landing-eyebrow">A place for your work / Plans</p>
+          <h1 className="mt-4 font-serif text-[42px] leading-[1.08] sm:text-6xl">Build at your pace.<br /><em className="text-indigo-200">Share on your terms.</em></h1>
+          <p className="mx-auto mt-5 max-w-lg text-sm leading-6 text-muted">The habit stays yours. Pro gives your work a little more room to travel.</p>
         </header>
         <PricingPlans
           billingNotice={getBillingNotice(subscription)}
