@@ -366,11 +366,11 @@ export function Dashboard({
             </div>
             {sortedShips.length ? (
               <div>
-              <div className="border-t border-white/[0.08]" id="recent-ships-list">
+              <div className="grid gap-x-6 border-t border-white/[0.08] sm:grid-cols-2" id="recent-ships-list">
                 {sortedShips.slice(0, showMoreShips ? 8 : 4).map((ship, index) => (
                   <motion.article
                     animate={{ opacity: 1, y: 0 }}
-                    className="group relative flex min-w-0 gap-4 border-b border-white/[0.08] py-5 sm:gap-6"
+                    className="group relative flex min-w-0 gap-3 border-b border-white/[0.08] py-5"
                     initial={{ opacity: 0, y: 5 }}
                     key={ship.id}
                     transition={{ duration: 0.18, delay: Math.min(index * 0.025, 0.15), ease: "easeOut" }}
