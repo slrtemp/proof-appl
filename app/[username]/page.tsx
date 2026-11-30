@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, Flame, Globe2, Layers3, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Globe2, MapPin } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { ProofTree } from "@/components/proof-tree";
@@ -69,59 +68,64 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
     <AppShell>
       <ProfileSafetyActions username={profile.username}>
       <ProfileViewBeacon username={profile.username} />
-      <main className="mx-auto max-w-[900px] px-5 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto max-w-[1040px] px-5 py-8 sm:px-8 sm:py-12">
         <Link className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-3.5 text-xs text-muted transition-colors hover:border-white/[0.14] hover:text-foreground" href="/">
           <ArrowLeft size={13} /> Back to Proof
         </Link>
 
-        <section className="relative overflow-hidden rounded-card border border-white/[0.09] bg-gradient-to-br from-[#17171d] via-[#111113] to-[#101014] p-5 sm:p-8">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-32 size-96 rounded-full bg-indigo-500/[0.12] blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-1/3 size-72 rounded-full bg-sky-400/[0.055] blur-3xl" />
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div className="grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-[26px] border border-white/[0.12] bg-gradient-to-br from-indigo-300/20 via-[#242431] to-elevated text-xl font-semibold text-indigo-100 shadow-xl shadow-black/25 sm:size-24 sm:rounded-[30px]">
+        <section className="overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#15151b]">
+          <div aria-hidden="true" className="h-20 border-b border-white/[0.06] bg-[#222230] sm:h-28" />
+          <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
+            <div className="relative -mt-10 grid size-20 shrink-0 place-items-center overflow-hidden rounded-[24px] border-4 border-[#15151b] bg-[#343447] text-xl font-semibold text-indigo-100 sm:-mt-12 sm:size-24">
               {profile.avatar_url
                 ? <Image alt={`${profile.full_name}'s profile photo`} className="size-full object-cover" height={96} src={profile.avatar_url} unoptimized width={96} />
                 : profile.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-indigo-200/15 bg-indigo-300/[0.06] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.13em] text-indigo-100/75">Builder in public</span>
-                {profile.is_verified && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/15 bg-emerald-200/[0.05] px-2.5 py-1 text-[9px] font-medium text-emerald-100/80"><BadgeCheck size={11} /> Verified</span>}
-              </div>
-              <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[34px] font-semibold leading-tight tracking-[-0.065em] sm:text-[44px]">
-                <span>{profile.full_name}</span>
+            <div className="mt-4 min-w-0">
+              <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 break-words text-[30px] font-semibold leading-tight tracking-[-0.05em] sm:text-[38px]">
+                <span className="min-w-0 break-words">{profile.full_name}</span>
                 {profile.is_pro && <span aria-label="Proof Pro" className="rounded-full border border-indigo-200/20 bg-indigo-300/[0.08] px-2.5 py-1 align-middle font-sans text-[9px] font-semibold uppercase leading-none tracking-[0.08em] text-indigo-100/80">Pro</span>}
+                {profile.is_verified && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/15 bg-emerald-200/[0.05] px-2.5 py-1 font-sans text-[11px] font-medium tracking-normal text-emerald-100/80"><BadgeCheck size={13} /> Verified</span>}
               </h1>
-              <p className="mt-1.5 text-sm text-muted">@{profile.username}</p>
+              <p className="mt-1.5 break-words text-sm text-muted">@{profile.username}</p>
               {profile.tagline && <p className="mt-4 text-base font-medium leading-6 tracking-[-0.02em] text-[#e0e0e5]">{profile.tagline}</p>}
               <p className={`${profile.tagline ? "mt-2" : "mt-4"} max-w-xl text-sm leading-6 text-muted`}>{profile.bio || "Showing up, one small ship at a time."}</p>
               {(profile.location || profile.website) && (
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-muted">
-                  {profile.location && <span className="inline-flex items-center gap-1.5"><MapPin size={12} />{profile.location}</span>}
-                  {profile.website && <a className="inline-flex min-h-8 items-center gap-1.5 transition-colors hover:text-foreground" href={profile.website} rel="noopener noreferrer ugc" target="_blank"><Globe2 size={12} />{profile.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}<ArrowUpRight size={11} /></a>}
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+                  {profile.location && <span className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin className="shrink-0" size={14} />{profile.location}</span>}
+                  {profile.website && <a className="inline-flex min-h-8 min-w-0 items-center gap-1.5 break-all transition-colors hover:text-foreground" href={profile.website} rel="noopener noreferrer ugc" target="_blank"><Globe2 className="shrink-0" size={14} />{profile.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}<ArrowUpRight className="shrink-0" size={12} /></a>}
                 </div>
               )}
-              <div className="mt-5"><ShareActions isPro={profile.is_pro} username={profile.username} /></div>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/[0.08] pt-5 text-xs text-muted" aria-label="Shipping statistics">
+                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.total}</strong> ships</span>
+                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.current}</strong> day streak</span>
+                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.longest}</strong> best streak</span>
+                <span><strong className="mr-1 text-sm font-medium text-foreground">{categoryCount}</strong> work lanes</span>
+              </div>
+              <details className="mt-5 border-t border-white/[0.08] pt-2">
+                <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-indigo-200 hover:text-white">Create a share card</summary>
+                <div className="max-w-xl pb-1"><ShareActions isPro={profile.is_pro} username={profile.username} /></div>
+              </details>
             </div>
           </div>
         </section>
 
-        {projects.length > 0 && <section className="mt-10" aria-labelledby="public-projects-title"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p><h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]" id="public-projects-title">Work in the making.</h2><p className="mt-2 text-xs text-muted">Explore the projects and the steps behind them.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{projects.map(project => <Link className={`group rounded-card border p-5 transition-colors hover:border-indigo-200/30 ${profile.is_pro && project.is_featured ? "border-indigo-200/25 bg-indigo-400/[0.08] sm:col-span-2" : "border-white/[0.08] bg-surface"}`} href={`/${profile.username}/projects/${project.id}`} key={project.id}>{profile.is_pro && project.is_featured && <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-200">Featured project</span>}<div className="mt-2 flex items-center justify-between gap-4"><h3 className="break-words text-lg font-medium">{project.title}</h3><ArrowUpRight className="shrink-0 text-muted group-hover:text-foreground" size={16}/></div>{project.summary && <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{project.summary}</p>}</Link>)}</div></section>}
+        <nav className="mt-6 flex flex-wrap gap-x-6 border-b border-white/[0.08] text-sm text-muted" aria-label="Profile sections">
+          {projects.length > 0 && <a className="inline-flex min-h-11 items-center hover:text-foreground" href="#public-projects-title">Projects</a>}
+          <a className="inline-flex min-h-11 items-center hover:text-foreground" href="#profile-tree">Proof tree</a>
+          {trails.length > 0 && <a className="inline-flex min-h-11 items-center hover:text-foreground" href="#trails-heading">Trails</a>}
+          <a className="inline-flex min-h-11 items-center hover:text-foreground" href="#timeline-heading">Work log</a>
+        </nav>
 
-        <section className="grid grid-cols-2 gap-2 py-4 sm:grid-cols-4 sm:gap-3" aria-label="Shipping statistics">
-          <ProfileStat value={`${stats.total}`} label="Ships logged" icon={<Check className="text-indigo-200/80" size={14} />} />
-          <ProfileStat value={`${stats.current}`} label="Current streak" icon={<Flame className="text-orange-200/80" size={14} />} />
-          <ProfileStat value={`${stats.longest}`} label="Best streak" icon={<Sparkles className="text-amber-200/80" size={14} />} />
-          <ProfileStat value={`${categoryCount}`} label="Work lanes" icon={<Layers3 className="text-sky-200/80" size={14} />} />
-        </section>
+        {projects.length > 0 && <section className="mt-10" aria-labelledby="public-projects-title"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p><h2 className="mt-2 scroll-mt-24 font-serif text-3xl" id="public-projects-title">Work in the making.</h2><p className="mt-2 text-sm leading-6 text-muted">Explore the projects and the steps behind them.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{projects.map(project => <Link className={`group min-w-0 rounded-[20px] border p-5 transition-colors hover:border-indigo-200/30 sm:p-6 ${profile.is_pro && project.is_featured ? "border-indigo-200/25 bg-indigo-400/[0.08] sm:col-span-2" : "border-white/[0.08] bg-surface"}`} href={`/${profile.username}/projects/${project.id}`} key={project.id}>{profile.is_pro && project.is_featured && <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-200">Featured project</span>}<div className="flex items-center justify-between gap-4"><h3 className="break-words text-xl font-medium">{project.title}</h3><ArrowUpRight className="shrink-0 text-muted group-hover:text-foreground" size={18}/></div>{project.summary && <p className="mt-2 line-clamp-3 break-words text-sm leading-6 text-muted">{project.summary}</p>}</Link>)}</div></section>}
 
-        <div className="mt-2">
+        <div className="mt-10 scroll-mt-24" id="profile-tree">
           <ProofTree ships={sortedShips} />
         </div>
 
         {recentByCategory.length > 0 && (
-          <section className="mt-10" aria-labelledby="recent-heading">
-            <h2 className="text-xl font-medium tracking-[-0.04em]" id="recent-heading">Recent work by category</h2>
+          <details className="mt-6 rounded-[20px] border border-white/[0.08] bg-surface px-5">
+            <summary className="min-h-11 cursor-pointer py-4 text-sm font-medium text-muted hover:text-foreground">Explore recent work by category</summary>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {recentByCategory.map(({ category, count, latest }) => (
                 <div className="rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4" key={category}>
@@ -135,18 +139,19 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
                 </div>
               ))}
             </div>
-          </section>
+            <div className="h-5" />
+          </details>
         )}
 
         {trails.length > 0 && (
           <section className="mt-10" aria-labelledby="trails-heading">
-            <h2 className="text-xl font-medium tracking-[-0.04em]" id="trails-heading">Project trails</h2>
+            <h2 className="scroll-mt-24 font-serif text-3xl" id="trails-heading">Project trails</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {trails.map((trail) => (
-                <Link className="rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4 transition-colors hover:border-white/[0.16]" href={`/${profile.username}/trails/${trail.slug}`} key={trail.id}>
-                  <p className="text-sm font-medium">{trail.title}</p>
-                  {trail.description && <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{trail.description}</p>}
-                  <p className="mt-2 text-[10px] text-muted">{trail.shipCount} {trail.shipCount === 1 ? "ship" : "ships"}</p>
+                <Link className="min-w-0 rounded-[20px] border border-white/[0.08] bg-surface p-5 transition-colors hover:border-indigo-200/25" href={`/${profile.username}/trails/${trail.slug}`} key={trail.id}>
+                  <p className="break-words text-base font-medium">{trail.title}</p>
+                  {trail.description && <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted">{trail.description}</p>}
+                  <p className="mt-3 text-xs text-muted">{trail.shipCount} {trail.shipCount === 1 ? "ship" : "ships"}</p>
                 </Link>
               ))}
             </div>
@@ -157,19 +162,18 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
           <div className="mb-5 flex items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The archive</p>
-              <h2 className="mt-1.5 text-xl font-medium tracking-[-0.04em]" id="timeline-heading">A record of the work.</h2>
-              <p className="mt-1 text-xs text-muted">A growing collection of small wins.</p>
+              <h2 className="mt-1.5 scroll-mt-24 font-serif text-3xl" id="timeline-heading">A record of the work.</h2>
+              <p className="mt-2 text-sm text-muted">A growing collection of small wins.</p>
             </div>
             <span className="rounded-full border border-white/[0.08] px-3 py-1.5 text-[10px] tabular-nums text-muted">{ships.length} ships</span>
           </div>
           {sortedShips.length ? (
-            <div className="space-y-2.5">
+            <div className="border-t border-white/[0.08]">
               {sortedShips.map((ship) => (
-                <article className="relative flex gap-4 overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-r from-[#141418] to-[#111113] p-4 transition-colors hover:border-white/[0.13] sm:gap-5 sm:p-5" key={ship.id}>
-                  <span aria-hidden="true" className="absolute bottom-4 left-0 top-4 w-[2px] rounded-r-full opacity-80" style={{ backgroundColor: CATEGORY_COLORS[ship.category] }} />
-                  <time className="w-[62px] shrink-0 pt-1 text-[11px] text-muted" dateTime={ship.shipped_on}>{dateLabel(ship.shipped_on)}</time>
+                <article className="flex min-w-0 gap-4 border-b border-white/[0.08] py-5 sm:gap-6" key={ship.id}>
+                  <time className="w-[62px] shrink-0 pt-1 text-xs leading-5 text-muted" dateTime={ship.shipped_on}>{dateLabel(ship.shipped_on)}</time>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm leading-6 text-foreground sm:text-[15px]">{ship.body}</p>
+                    <p className="break-words text-[15px] leading-6 text-foreground">{ship.body}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <span className="rounded-full border px-2.5 py-1 text-[10px] font-medium" style={{ color: CATEGORY_COLORS[ship.category], borderColor: `${CATEGORY_COLORS[ship.category]}40`, backgroundColor: `${CATEGORY_COLORS[ship.category]}12` }}>{ship.category}</span>
                       {ship.link && <a className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 text-[10px] text-muted transition-colors hover:border-white/[0.16] hover:text-foreground" href={ship.link} rel="noopener noreferrer ugc" target="_blank">View work <ArrowUpRight size={11} /></a>}
@@ -194,14 +198,5 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
       </main>
       </ProfileSafetyActions>
     </AppShell>
-  );
-}
-
-function ProfileStat({ value, label, icon }: { value: string; label: string; icon: ReactNode }) {
-  return (
-    <div className="rounded-card border border-white/[0.08] bg-gradient-to-br from-surface to-[#101012] p-4 sm:p-5">
-      <div className="flex items-center justify-between">{icon}<span className="text-[10px] text-muted">{label}</span></div>
-      <p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.06em]">{value}</p>
-    </div>
   );
 }
