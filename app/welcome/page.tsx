@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChefHat, Code2, Footprints, Sparkles, Users } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { LandingFaq } from "@/components/landing-faq";
@@ -33,7 +33,7 @@ export default async function WelcomePage() {
               "@type": "WebApplication",
               name: "Proof",
               url: getSiteUrl(),
-              description: "A calm daily log for indie makers, builders, designers, and students shipping things.",
+              description: "A calm daily log for anyone making progress, one small step at a time.",
               applicationCategory: "ProductivityApplication",
               offers: [{ "@type": "Offer", price: "0", priceCurrency: "USD" }],
             }),
@@ -41,7 +41,7 @@ export default async function WelcomePage() {
         />
         <section className="landing-hero relative grid items-center gap-12 pb-12 lg:min-h-[610px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:pb-20">
           <div className="relative z-10">
-            <p className="landing-eyebrow inline-flex items-center gap-2"><span className="landing-pulse size-2 rounded-full bg-indigo-300" /> A daily log for people who build</p>
+            <p className="landing-eyebrow inline-flex items-center gap-2"><span className="landing-pulse size-2 rounded-full bg-indigo-300" /> A daily log for anyone making progress</p>
             <h1 className="landing-hero-title mt-7 max-w-[650px]">The work behind<br />the win, <span className="landing-highlight italic">remembered.</span></h1>
             <p className="mt-6 max-w-[470px] text-base leading-7 text-[#b3b3c0] sm:text-lg sm:leading-8">Proof is a calm home for the work that usually goes unseen. Capture the small ships, watch your progress take shape, and share the story when you’re ready.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -61,15 +61,22 @@ export default async function WelcomePage() {
           </div>
         </section>
         <section className="landing-manifesto scroll-mt-24 border-y border-white/[0.1] py-8 sm:py-10" id="about">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="landing-eyebrow">For the work in progress</p><p className="mt-3 max-w-[700px] font-serif text-[28px] leading-[1.2] text-[#dcdce7] sm:text-[37px]">The big moments matter. <span className="text-[#9090a5]">So does everything that gets you there.</span></p></div><p className="max-w-[240px] text-xs leading-6 text-[#a2a2b1]">For makers, designers, students, and anyone building something that matters to them.</p></div>
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="landing-eyebrow">For the work in progress</p><p className="mt-3 max-w-[700px] font-serif text-[28px] leading-[1.2] text-[#dcdce7] sm:text-[37px]">The big moments matter. <span className="text-[#9090a5]">So does everything that gets you there.</span></p></div><p className="max-w-[240px] text-xs leading-6 text-[#a2a2b1]">For cooks, runners, creators, learners, and anyone working toward something that matters.</p></div>
         </section>
         <div className="mt-20 sm:mt-28"><LandingWalkthrough /></div>
+        <section className="mt-20 grid gap-8 overflow-hidden rounded-[30px] border border-indigo-200/15 bg-[#15151e] p-7 sm:mt-28 sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14 lg:p-12" aria-labelledby="landing-community-title">
+          <div><p className="landing-eyebrow inline-flex items-center gap-2"><Users size={14} /> Introducing Proof Groups / Concept preview</p><h2 className="landing-section-heading mt-5" id="landing-community-title">Your own pace.<br /><em className="text-indigo-200">Your kind of people.</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#b0b0c1]">From the kitchen to the running trail, progress feels different when you share it. Explore a first look at finding people, joining groups, and making things together.</p><Link className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#dedfff] px-5 text-sm font-semibold text-[#292940] hover:bg-white" href="/community-preview">Explore the interactive concept <ArrowUpRight size={15} /></Link><p className="mt-3 text-xs leading-5 text-muted">A fictional preview. Community features are not live yet.</p></div>
+          <div className="grid gap-3 sm:grid-cols-2" aria-label="Example Proof Groups">
+            {[{ name: "The Kitchen Table", label: "Cooking", Icon: ChefHat, color: "text-[#f0c8ab]" }, { name: "Dev Studio", label: "Developing", Icon: Code2, color: "text-indigo-200" }, { name: "The Running Club", label: "Running", Icon: Footprints, color: "text-[#bfdbb5]" }].map(({ name, label, Icon, color }, index) => <div className={`rounded-[20px] border border-white/[0.08] bg-[#101014] p-5 ${index === 2 ? "sm:col-span-2 sm:ml-8" : ""}`} key={name}><Icon className={color} size={20} /><p className="mt-5 text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p><p className="mt-1 text-base font-medium">{name}</p></div>)}
+          </div>
+        </section>
         <section className="landing-pro relative mt-20 overflow-hidden rounded-[30px] border border-indigo-200/15 p-7 sm:mt-28 sm:p-12" aria-labelledby="plans-summary">
           <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div><p className="landing-eyebrow inline-flex items-center gap-2"><Sparkles size={13} /> A little more room / Proof Pro</p><h2 className="landing-section-heading mt-5" id="plans-summary">Your work deserves<br /><em>to go further.</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#b0b0c1]">Curate the projects you’re proud of, see the progress behind them, and share a story that feels like yours.</p><div className="mt-6 border-y border-white/10 py-4 text-xs leading-6 text-[#adadbf]">Free for the essentials. Pro is coming soon.</div><Link className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#dedfff] px-5 text-sm font-semibold text-[#292940] transition-colors hover:bg-white" href="/pricing">Explore Proof Pro <ArrowUpRight size={15} /></Link></div>
             <PortfolioPreview />
           </div>
         </section>
+        <section className="mt-5 flex flex-wrap items-center justify-between gap-5 rounded-[26px] border border-white/[0.08] bg-[#111113] p-7 sm:p-9" aria-labelledby="corporate-title"><div><p className="landing-eyebrow">A new chapter / Coming soon</p><h2 className="mt-3 font-serif text-3xl" id="corporate-title">Proof Corporate.</h2><p className="mt-2 max-w-lg text-sm leading-6 text-muted">A future space for teams to recognize the work behind the work. More details to come.</p></div><Link className="inline-flex min-h-11 items-center gap-2 text-sm text-indigo-200 hover:text-white" href="/pricing#corporate">See plans <ArrowRight size={15} /></Link></section>
         <LandingFaq />
         <section className="relative mt-20 overflow-hidden rounded-[28px] border border-indigo-200/[0.12] bg-[#111119]" aria-labelledby="founder-note-title">
           <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-32 size-80 rounded-full bg-indigo-400/[0.08] blur-3xl" />

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, FolderOpen, House, Settings2, Sparkles, UserRound } from "lucide-react";
+import { BarChart3, FolderOpen, House, Settings2, Sparkles, UserRound, Users } from "lucide-react";
 
 export function MainNavigation() {
   const pathname = usePathname();
   const links = [
     { href: "/", label: "Home", icon: <House size={14} /> },
     { href: "/projects", label: "Projects", icon: <FolderOpen size={14} /> },
+    { href: "/community-preview", label: "Community preview", icon: <Users size={14} /> },
     { href: "/profile", label: "Profile", icon: <UserRound size={14} /> },
     { href: "/welcome", label: "About", icon: <Sparkles size={14} /> },
     { href: "/analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
