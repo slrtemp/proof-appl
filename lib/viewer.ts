@@ -15,9 +15,9 @@ export const getViewer = cache(async () => {
   return { client, user };
 });
 
-export async function requireViewer() {
+export async function requireViewer(nextPath?: string) {
   const { client, user } = await getViewer();
   if (!client) redirect("/login?error=auth-not-configured");
-  if (!user) redirect("/login");
+  if (!user) redirect(nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login");
   return { client, user };
 }

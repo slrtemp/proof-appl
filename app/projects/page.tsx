@@ -11,6 +11,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const { data, error } = await client.from("projects").select("*").eq("user_id", user.id).order("updated_at", { ascending: false });
   if (error) { console.error("Could not load projects.", error); throw new Error("Could not load your projects. Check the project database setup."); }
   const projects = (data ?? []) as Project[];
+  const { data: memberships, error: membershipsError } = await client.from("project_collaborators").select("project_id").eq("user_id", user.id).eq("status", "accepted");
+  if (membershipsError) { console.error("Could not load shared projects.", membershipsError); throw new Error("Could not load shared projects."); }
+  const sharedIds = (memberships ?? []).map(item => item.project_id);
+  const sharedResult = sharedIds.length ? await client.from("projects").select("*").in("id", sharedIds).order("updated_at", { ascending: false }) : { data: [], error: null };
+  if (sharedResult.error) { console.error("Could not load shared projects.", sharedResult.error); throw new Error("Could not load shared projects."); }
+  const shared = (sharedResult.data ?? []) as Project[];
   const isPro = hasProAccess(await getUserSubscription(user.id));
   return <AppShell><main className="mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
     <header className="flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.08] pb-8">
@@ -38,5 +44,6 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         </Link>
       ))}</div> : <div className="rounded-[20px] border border-dashed border-white/[0.1] bg-white/[0.015] px-6 py-12 sm:px-8"><h3 className="font-serif text-2xl">Start with something you&apos;re building.</h3><p className="mt-3 text-sm leading-6 text-muted">Your project stays private until you choose to publish it.</p><Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-indigo-200 hover:text-white" href="/projects/new">Create your first project <ArrowRight size={15}/></Link></div>}
     </section>
+    <section className="mt-12" aria-labelledby="shared-projects-title"><div className="mb-5 flex items-center justify-between gap-4"><h2 className="text-lg font-medium" id="shared-projects-title">Shared with you</h2><Link className="text-xs text-indigo-200 hover:text-white" href="/community">Community invitations ↗</Link></div>{shared.length ? <div className="grid gap-3 sm:grid-cols-2">{shared.map(project => <Link className="rounded-[20px] border border-indigo-200/10 bg-surface p-6 hover:border-indigo-200/30" href={`/projects/${project.id}`} key={project.id}><p className="text-xs text-indigo-200">Shared project</p><h3 className="mt-3 break-words text-xl font-medium">{project.title}</h3><p className="mt-2 break-words text-sm text-muted">{project.summary}</p></Link>)}</div> : <p className="text-sm text-muted">Projects you collaborate on will appear here.</p>}</section>
   </main></AppShell>;
 }

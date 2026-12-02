@@ -25,6 +25,7 @@ Signed-out visitors see the landing page and a small illustrative preview. Enter
 1. Create a Supabase project.
 2. Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It creates the profile/ship/subscription tables, RLS policies, timezone-aware ship/rest-day RPCs, reporting/reminder tables, and the public `avatars` storage bucket with per-user upload rules. For an existing installation, run [`supabase/migrations/20261025_part1_pro_billing.sql`](./supabase/migrations/20261025_part1_pro_billing.sql) and then [`supabase/migrations/20261025_part2_trust_timezone.sql`](./supabase/migrations/20261025_part2_trust_timezone.sql).
    Run [`supabase/migrations/20261128_project_stories.sql`](./supabase/migrations/20261128_project_stories.sql) after the Pro billing migration to add private-by-default projects and updates.
+   Run [`supabase/migrations/20261201_community.sql`](./supabase/migrations/20261201_community.sql) after the project migration to add community and collaboration. Test the migration against a separate Supabase project first; coordinate applying it before releasing the corresponding app version. It is not a standalone or repeatable SQL script. It stops if an existing username is `community` or `community-preview`, since those profiles would otherwise be hidden by the new routes; resolve any conflict with the affected account owner before release.
 3. Add the project URL and anon/publishable key to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 4. Add the service role key to `SUPABASE_SERVICE_ROLE_KEY`. Keep this key server-only; never prefix it with `NEXT_PUBLIC_`.
 5. Configure Auth redirects as described in [Auth setup](#auth-setup). The canonical production origin is `https://www.tryproof.net`; the apex host permanently redirects to it.
@@ -69,6 +70,9 @@ Checkout and the billing portal require an authenticated Supabase user. A past-d
 - The Proof Tree grows category-colored leaves from the shipping log and appears on the dashboard and public profile. Pro adds a monthly canopy report with month-over-month growth, strongest work lane, and next milestone alongside 30, 90, and 365-day shipping analytics, builder XP, levels, and milestone badges. Analytics do not track profile visitors.
 - A signed-in account starts with its own database-backed log; the landing-page example is illustrative, not an account.
 - Projects and updates are separate from daily ships. Publishing exposes the project and all its updates on a public profile. Pro members can feature projects, choose presentation styles, and print or save a project as a PDF; exports can include private work.
+- Community search makes usernames discoverable to signed-in users even when a profile is private; private profile details remain hidden. All signed-in users can join groups, and only current members can read their posts (members may export their own posts after leaving). Custom group creation requires Pro. Group owners can remove posts and members, but removal does not prevent someone from joining again. Deleting a group owner's account also deletes that owner's group and its posts.
+- Project owners can invite accepted connections to collaborate. Acceptance gives access to project content and updates; collaborators can edit them, but only the owner can publish, delete or manage invitations. Removing a connection does not automatically remove an existing collaborator: remove project access separately.
+- For safety review, authorized Proof staff should regularly inspect `public.community_reports` in the Supabase dashboard, investigate the stored post snapshot and reason, and set `reviewed_at` when handled. The table is inaccessible to normal users. Reports retain the reported username and post text after deletion; define and follow a retention schedule before launch. The app does not yet support banning members or automatically notify staff of reports.
 - Pro members can create a shareable portfolio from up to 20 published projects. The selection and order are encoded in the link, so changing them creates a new link rather than updating an existing one. Links only show projects that remain public while the profile and Pro access are active.
 - Pro analytics compare project-update counts in adjacent 30, 90, or 365-day UTC windows. Project updates are counted separately from daily ships.
 
@@ -81,7 +85,7 @@ Checkout and the billing portal require an authenticated Supabase user. A past-d
 
 ### Account data controls
 
-Signed-in users can export account data, including projects and updates, as JSON or export ships as CSV, and request account deletion from Settings. Deletion cancels an associated Stripe subscription before removing the Stripe customer, avatar files, and Supabase Auth account (related profile/log data cascade). Verify billing and retention requirements before enabling this workflow in production.
+Signed-in users can export account data, including owned projects and updates, community connections, memberships, authored posts and submitted reports, as JSON or export ships as CSV, and request account deletion from Settings. Shared project updates are stored with the project, without individual authorship. Deletion cancels an associated Stripe subscription before removing the Stripe customer, avatar files, and Supabase Auth account (related profile/log data cascade); report snapshots remain for safety review. Verify billing and retention requirements before enabling this workflow in production.
 
 ## Check the app
 
@@ -91,5 +95,7 @@ npm run build
 ```
 
 The focused Pro feature tests require Node.js 22.18 or later: `node --test tests/pro-features.test.mjs`.
+
+Run the isolated community authorization tests with `node --test tests/community-db.test.cjs`. These use PGlite and do not connect to Supabase; they supplement, rather than replace, end-to-end testing against a separate Supabase project.
 
 The build and server-rendered public pages work without Supabase or Stripe credentials. Sign-in, account persistence, checkout, portal, reminders, and signed webhook delivery need real provider configuration for end-to-end testing.

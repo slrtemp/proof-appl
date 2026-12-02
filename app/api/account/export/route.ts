@@ -54,7 +54,12 @@ export async function GET(request: Request) {
     console.error("Could not export Proof projects.", projectsError);
     return NextResponse.json({ error: "Your account export could not be prepared." }, { status: 500 });
   }
-  const data = { exportedAt: new Date().toISOString(), email: user.email ?? null, profile, ships, restDays, reminder, projects };
+  const { data: community, error: communityError } = await supabase.rpc("community_export_own_data");
+  if (communityError) {
+    console.error("Could not export Proof community data.", communityError);
+    return NextResponse.json({ error: "Your account export could not be prepared." }, { status: 500 });
+  }
+  const data = { exportedAt: new Date().toISOString(), email: user.email ?? null, profile, ships, restDays, reminder, projects, community };
   return NextResponse.json(data, {
     headers: {
       "Content-Disposition": `attachment; filename="proof-account-${new Date().toISOString().slice(0, 10)}.json"`,

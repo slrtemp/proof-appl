@@ -30,16 +30,26 @@ export async function saveProject(form: FormData) {
   const outcome = String(form.get("outcome") || "").trim();
   if (!title || title.length > 100 || summary.length > 500 || outcome.length > 1000) fail(path, "Check the title and field lengths, then try again.");
   const { client, user } = await workspace();
+  let owner = true;
+  if (id) {
+    const { data: project, error: lookupError } = await client.from("projects").select("user_id").eq("id", id).maybeSingle();
+    if (lookupError || !project) fail(path, "Project not found or unavailable.");
+    owner = project.user_id === user.id;
+    if (!owner) {
+      const { data: collaborator, error: accessError } = await client.rpc("community_is_project_collaborator", { target_project: id });
+      if (accessError || !collaborator) fail(path, "Project not found or unavailable.");
+    }
+  }
   const isPro = hasProAccess(await getUserSubscription(user.id));
   const requestedTheme = String(form.get("theme") || "classic");
   if (!themes.includes(requestedTheme as ProjectTheme)) fail(path, "Choose a valid portfolio style.");
   const fields = {
     title, summary, outcome,
-    is_public: form.get("is_public") === "on",
-    ...(isPro ? { is_featured: form.get("is_featured") === "on", theme: requestedTheme } : {}),
+    ...(owner ? { is_public: form.get("is_public") === "on" } : {}),
+    ...(owner && isPro ? { is_featured: form.get("is_featured") === "on", theme: requestedTheme } : {}),
   };
   const query = id
-    ? client.from("projects").update(fields).eq("id", id).eq("user_id", user.id)
+    ? client.from("projects").update(fields).eq("id", id)
     : client.from("projects").insert({ ...fields, user_id: user.id });
   const { data, error } = await query.select("id").single();
   if (error || !data) {
@@ -64,10 +74,14 @@ export async function addProjectUpdate(form: FormData) {
     fail(path, error instanceof Error ? error.message : "Enter a valid website link.");
   }
   const { client, user } = await workspace();
-  const { data: project, error: lookupError } = await client.from("projects").select("id").eq("id", id).eq("user_id", user.id).maybeSingle();
+  const { data: project, error: lookupError } = await client.from("projects").select("id,user_id").eq("id", id).maybeSingle();
   if (lookupError || !project) {
     if (lookupError) console.error("Could not find project.", lookupError);
     fail(path, "Project not found or unavailable.");
+  }
+  if (project.user_id !== user.id) {
+    const { data: collaborator, error: accessError } = await client.rpc("community_is_project_collaborator", { target_project: id });
+    if (accessError || !collaborator) fail(path, "Project not found or unavailable.");
   }
   const { error } = await client.from("project_updates").insert({ project_id: id, body, link });
   if (error) {

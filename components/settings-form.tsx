@@ -88,6 +88,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
       setError("Use 2–32 letters, numbers, hyphens, or underscores. Start with a letter or number.");
       return;
     }
+    if (username === "community" || username === "community-preview") {
+      setError("That username is reserved for Proof Community.");
+      return;
+    }
     if (values.fullName.trim().length < 2) {
       setError("Add a name at least two characters long.");
       return;
