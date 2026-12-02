@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Command, Flame, House, Plus, Search, Settings2, Sparkles } from "lucide-react";
+import { ArrowUpRight, BarChart3, Command, Flame, FolderOpen, House, Plus, Search, Settings2, Sparkles, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 const actions = [
   { label: "Go to dashboard", detail: "Your daily shipping log", href: "/", icon: House },
+  { label: "Open projects", detail: "Your work and collaborations", href: "/projects", icon: FolderOpen },
+  { label: "Explore community", detail: "Groups and connections", href: "/community", icon: Users },
+  { label: "View analytics", detail: "Insights into your progress", href: "/analytics", icon: BarChart3 },
   { label: "What is Proof?", detail: "A calmer way to build in public", href: "/welcome", icon: Sparkles },
   { label: "Log a ship", detail: "Write down what you shipped", action: "log", icon: Plus },
   { label: "View public profile", detail: "See your work in public", href: "/profile", icon: Flame },

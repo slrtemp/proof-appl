@@ -18,8 +18,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   if (sharedResult.error) { console.error("Could not load shared projects.", sharedResult.error); throw new Error("Could not load shared projects."); }
   const shared = (sharedResult.data ?? []) as Project[];
   const isPro = hasProAccess(await getUserSubscription(user.id));
-  return <AppShell><main className="mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
-    <header className="flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.08] pb-8">
+  return <AppShell><main className="proof-page-enter mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
+    <header className="proof-panel flex flex-wrap items-end justify-between gap-5 rounded-[24px] border border-indigo-200/[0.12] p-6 sm:p-9">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-indigo-200/75">Your work, in context</p>
         <h1 className="mt-4 font-serif text-[38px] leading-[1.08] sm:text-[52px]">The bigger <em className="text-indigo-200">picture.</em></h1>

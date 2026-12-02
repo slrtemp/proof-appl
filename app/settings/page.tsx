@@ -35,7 +35,7 @@ export default async function SettingsPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-[1050px] px-5 py-10 sm:px-8 sm:py-14">
+      <main className="proof-page-enter mx-auto max-w-[1050px] px-5 py-10 sm:px-8 sm:py-14">
         <SettingsHeading />
         <SettingsForm initial={{ id: profile.id, username: profile.username, fullName: profile.full_name, tagline: profile.tagline ?? "", bio: profile.bio ?? "", location: profile.location ?? "", website: profile.website ?? "", avatarUrl: profile.avatar_url, email: user.email ?? "", isPro: hasProAccess(subscription), isPublic: profile.is_public, hasBilling: needsBillingPortal(subscription), billingNotice: getBillingNotice(subscription) }} />
         <ReminderSettings initialEnabled={reminder?.enabled ?? false} initialGoal={reminder?.goal ?? ""} initialRecapEnabled={reminder?.recap_enabled ?? false} />
@@ -50,15 +50,15 @@ export default async function SettingsPage() {
 }
 
 function SettingsHeading() {
-  return <header className="mb-8">
+  return <header className="proof-panel mb-8 rounded-[24px] border border-indigo-200/[0.12] p-6 sm:p-8">
     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-200/70">Your space / Settings</p>
     <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
       <div><h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">Make Proof yours.</h1><p className="mt-3 max-w-lg text-sm leading-6 text-muted">Your profile, your rhythm, and the way you share your work. All in one place.</p></div>
       <span className="text-xs text-muted">Made for the work in progress <span aria-hidden="true" className="ml-1 text-indigo-200">✳</span></span>
     </div>
-    <nav aria-label="Settings sections" className="mt-7 flex flex-wrap gap-x-6 gap-y-1 border-y border-white/[0.08] py-2 text-xs">
+    <nav aria-label="Settings sections" className="mt-7 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/[0.08] pt-3 text-xs">
       <a className="inline-flex min-h-10 items-center text-muted hover:text-foreground" href="#profile">Profile</a>
-      <a className="inline-flex min-h-10 items-center text-indigo-200 hover:text-white" href="#plan">Plan &amp; billing</a>
+      <a className="inline-flex min-h-10 items-center text-muted hover:text-foreground" href="#plan">Plan &amp; billing</a>
       <a className="inline-flex min-h-10 items-center text-muted hover:text-foreground" href="#rhythm">Goals &amp; reminders</a>
       <a className="inline-flex min-h-10 items-center text-muted hover:text-foreground" href="#trails">Trails &amp; embed</a>
     </nav>

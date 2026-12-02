@@ -1,21 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, UsersRound } from "lucide-react";
-import { ProofMark } from "@/components/proof-mark";
+import { AppShell } from "@/components/app-shell";
 
 export function CommunityShell({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-[#0c0c10] text-foreground">
-    <header className="border-b border-white/[0.08] bg-[#101016]">
-      <div className="mx-auto flex min-h-20 max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <Link href="/community" className="flex items-center gap-3"><ProofMark className="size-9"/><span><span className="block text-sm font-semibold">proof community</span><span className="block text-[11px] text-muted">A little more together.</span></span></Link>
-        <nav className="flex items-center gap-4 text-xs sm:gap-6" aria-label="Community navigation">
-          <Link className="inline-flex items-center gap-2 text-indigo-200 hover:text-white" href="/community"><UsersRound size={15}/> Community</Link>
-          <Link className="inline-flex items-center gap-2 text-muted hover:text-white" href="/"><ArrowLeft size={15}/> Back to Proof</Link>
-        </nav>
-      </div>
-    </header>
-    {children}
-  </div>;
+  return <AppShell>{children}</AppShell>;
 }
 
 export const communityInput = "w-full rounded-xl border border-white/10 bg-[#111118] px-4 py-3 text-sm text-white placeholder:text-muted focus:border-indigo-300 focus:outline-none";

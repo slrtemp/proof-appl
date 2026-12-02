@@ -31,23 +31,23 @@ export async function AppShell({ children, marketing = false }: { children: Reac
             </nav>
           ) : <>
             <MainNavigation />
-            <HeaderAction signedIn={signedIn} />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-command-trigger
+                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-white/[0.08] px-3 text-xs text-muted transition-colors hover:border-white/[0.16] hover:text-foreground"
+                aria-label="Open quick actions"
+                title="Quick actions (Ctrl/⌘ K)"
+              >
+                <Command size={15} />
+                <span className="hidden xl:inline">Quick actions</span>
+              </button>
+              <HeaderAction signedIn={signedIn} />
+            </div>
           </>}
         </div>
       </header>
       {children}
-      {!publicLayout && <div className="fixed bottom-4 right-4 z-30 hidden sm:block">
-        <button
-          type="button"
-          data-command-trigger
-          className="inline-flex min-h-10 items-center gap-2 rounded-control border border-white/[0.1] bg-elevated/90 px-3 text-xs text-muted shadow-lg shadow-black/20 backdrop-blur transition-colors hover:text-foreground"
-          aria-label="Open command menu"
-        >
-          <Command size={13} />
-          <span>Quick actions</span>
-          <kbd className="ml-2 rounded border border-white/[0.1] px-1.5 py-0.5 font-mono text-[10px]">Ctrl/⌘K</kbd>
-        </button>
-      </div>}
       {!publicLayout && <CommandMenu />}
       <footer className="border-t border-white/[0.06] bg-black/10">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-5 py-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">

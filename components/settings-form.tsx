@@ -217,7 +217,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         </div>
       </form>
 
-      <section className="scroll-mt-24 rounded-card border border-indigo-200/[0.14] bg-[#14141b] p-5 sm:p-7 lg:mt-10" id="plan">
+      <section className="scroll-mt-24 rounded-card border border-indigo-200/[0.14] bg-[#14141b] p-5 sm:p-7" id="plan">
         <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-indigo-200/70">02 / Plan &amp; account</p>
         <h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">More room to share.</h2>
         <p className="mt-2 text-xs leading-5 text-muted">Your plan, billing, and account controls live here.</p>

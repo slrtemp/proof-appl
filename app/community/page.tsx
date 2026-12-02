@@ -33,8 +33,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const pendingInvites = (invites.data ?? []) as Invite[];
   const name = (id: string) => people.find(person => person.id === id)?.username ?? "member";
   const isPro = hasProAccess(subscription);
-  return <CommunityShell><main className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 sm:py-14">
-    <div className="grid gap-8 border-b border-white/[0.08] pb-10 md:grid-cols-[1fr_auto] md:items-end">
+  return <CommunityShell><main className="proof-page-enter mx-auto max-w-[1180px] px-5 py-10 sm:px-8 sm:py-14">
+    <div className="proof-panel grid gap-8 rounded-[24px] border border-indigo-200/[0.12] p-6 sm:p-9 md:grid-cols-[1fr_auto] md:items-end">
       <div><p className="text-[11px] uppercase tracking-[0.18em] text-indigo-200">A space for every kind of progress</p><h1 className="mt-4 font-serif text-5xl leading-[1.05] sm:text-6xl">Better, <em className="text-indigo-200">together.</em></h1><p className="mt-4 max-w-xl text-sm leading-7 text-muted">Find your people, share what you&apos;re working on, and make room for the things that matter to you.</p></div>
       <Link className={`${communityButton} gap-2`} href="/projects">Your projects <ArrowRight size={14}/></Link>
     </div>

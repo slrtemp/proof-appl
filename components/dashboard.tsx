@@ -229,21 +229,21 @@ export function Dashboard({
   }
 
   return (
-    <main className="mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
-      <header className="mb-10 flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.08] pb-8">
+    <main className="proof-page-enter mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
+      <header className="proof-panel mb-8 flex flex-wrap items-end justify-between gap-6 rounded-[24px] border border-indigo-200/[0.12] p-6 sm:mb-10 sm:p-9">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/75">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/75">Your space <span className="px-2 text-indigo-200/35">/</span> {new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
           <h1 className="mt-4 font-serif text-[38px] leading-[1.08] sm:text-[52px]">Your work, <em className="text-indigo-200">in progress.</em></h1>
           <p className="mt-3 max-w-lg text-sm leading-6 text-[#a6a6b5] sm:text-base">The work doesn&apos;t need to be finished to be worth remembering.</p>
         </div>
-        <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.1] px-4 text-sm text-[#c8c8d4] transition-colors hover:border-indigo-200/25 hover:text-white" href={`/${profile.username}`}>Your public page <ArrowUpRight size={15} /></Link>
+        <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.14] bg-black/10 px-4 text-sm text-[#dedee9] transition-colors hover:border-indigo-200/30 hover:bg-white/[0.05] hover:text-white" href={`/${profile.username}`}>Your public page <ArrowUpRight size={15} /></Link>
       </header>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-12">
         <div className="min-w-0 space-y-10">
 
           <motion.section
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[24px] border border-indigo-200/[0.14] bg-[#15151c] p-5 shadow-xl shadow-black/10 sm:p-8"
+            className="relative overflow-hidden rounded-[24px] border border-white/[0.1] bg-[#111113] p-5 shadow-xl shadow-black/10 sm:p-8"
             initial={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             aria-labelledby="log-title"
@@ -396,7 +396,7 @@ export function Dashboard({
         </div>
 
         <aside className="space-y-7 lg:pt-1">
-          <section className="border-t border-indigo-200/25 pt-5" aria-labelledby="projects-title">
+          <section className="proof-panel rounded-[20px] border border-indigo-200/[0.12] p-5" aria-labelledby="projects-title">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p>
             <h2 className="mt-3 font-serif text-2xl" id="projects-title">Give your work a story.</h2>
             <p className="mt-3 text-sm leading-6 text-muted">Collect the steps behind a project and share them when you&apos;re ready.</p>

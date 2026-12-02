@@ -68,13 +68,13 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
     <AppShell>
       <ProfileSafetyActions username={profile.username}>
       <ProfileViewBeacon username={profile.username} />
-      <main className="mx-auto max-w-[1040px] px-5 py-8 sm:px-8 sm:py-12">
+      <main className="proof-page-enter mx-auto max-w-[1040px] px-5 py-8 sm:px-8 sm:py-12">
         <Link className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-3.5 text-xs text-muted transition-colors hover:border-white/[0.14] hover:text-foreground" href="/">
           <ArrowLeft size={13} /> Back to Proof
         </Link>
 
         <section className="overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#15151b]">
-          <div aria-hidden="true" className="h-20 border-b border-white/[0.06] bg-[#222230] sm:h-28" />
+          <div aria-hidden="true" className="proof-panel h-20 border-b border-white/[0.06] sm:h-28" />
           <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="relative -mt-10 grid size-20 shrink-0 place-items-center overflow-hidden rounded-[24px] border-4 border-[#15151b] bg-[#343447] text-xl font-semibold text-indigo-100 sm:-mt-12 sm:size-24">
               {profile.avatar_url
