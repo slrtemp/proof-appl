@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { useLandingReducedMotion } from "@/components/landing-motion";
 import { ProofTree } from "@/components/proof-tree";
 import { DRAFT_SHIP_KEY, MAX_SHIP_LENGTH, parseDraftShip, type DraftShip } from "@/lib/draft-ship";
 import { CATEGORIES, type Ship, type ShipCategory } from "@/lib/types";
+
+const SandboxTree = memo(ProofTree);
 
 export function LandingSandbox({ exampleShips, signedIn }: { exampleShips: Ship[]; signedIn: boolean }) {
   const [body, setBody] = useState("");
@@ -53,7 +55,7 @@ export function LandingSandbox({ exampleShips, signedIn }: { exampleShips: Ship[
     const now = new Date().toISOString();
     return { id: `sandbox-${sequence}`, user_id: "example", body: draft.body, category: draft.category, link: null, shipped_on: now.slice(0, 10), created_at: now };
   }, [draft, sequence]);
-  const treeShips = draftShip ? [...exampleShips, draftShip] : exampleShips;
+  const treeShips = useMemo(() => draftShip ? [...exampleShips, draftShip] : exampleShips, [draftShip, exampleShips]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,7 +132,7 @@ export function LandingSandbox({ exampleShips, signedIn }: { exampleShips: Ship[
         </div>
         <div className="landing-sandbox-tree">
           <p className="landing-sandbox-tree-label">Example tree · 28 sample ships</p>
-          <ProofTree highlightShipId={draftShip?.id} rollCounter ships={treeShips} />
+          <SandboxTree highlightShipId={draftShip?.id} pauseOffscreen rollCounter ships={treeShips} />
           {draft && stored && <p className="landing-sandbox-claim" role="status">Saved locally — <Link href={signedIn ? "/#daily-log" : "/login?next=%2F%23daily-log"}>{signedIn ? "Open your log" : "Sign up"} to keep your tree →</Link><button aria-label="Clear saved test ship" onClick={clearDraft} type="button">×</button></p>}
         </div>
       </div>

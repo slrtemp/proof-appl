@@ -51,10 +51,11 @@ function nearestBranch(x: number, y: number) {
 
 const LEAF_ANCHORS = LEAF_POSITIONS.map(([x, y]) => nearestBranch(x, y));
 
-export function ProofTree({ ships, animateLeaves = false, animateLeavesOnView = false, animateCounter = false, decorative = false, highlightShipId, rollCounter = false }: { ships: Ship[]; animateLeaves?: boolean; animateLeavesOnView?: boolean; animateCounter?: boolean; decorative?: boolean; highlightShipId?: string; rollCounter?: boolean }) {
+export function ProofTree({ ships, animateLeaves = false, animateLeavesOnView = false, animateCounter = false, decorative = false, highlightShipId, rollCounter = false, pauseOffscreen = false }: { ships: Ship[]; animateLeaves?: boolean; animateLeavesOnView?: boolean; animateCounter?: boolean; decorative?: boolean; highlightShipId?: string; rollCounter?: boolean; pauseOffscreen?: boolean }) {
   const treeId = useId().replace(/:/g, "");
   const treeRef = useRef<SVGSVGElement>(null);
   const inView = useInView(treeRef, { once: false, amount: 0.15 });
+  const nearView = useInView(treeRef, { margin: "200px" });
   const reducedMotion = useLandingReducedMotion();
   const [hoveredLeaf, setHoveredLeaf] = useState<number | null>(null);
   const visibleLeaves = Math.min(ships.length, LEAF_POSITIONS.length);
@@ -84,6 +85,7 @@ export function ProofTree({ ships, animateLeaves = false, animateLeavesOnView = 
         <svg
           aria-label={`A growing tree with ${visibleLeaves} leaves representing ${ships.length} ships logged`}
           className="proof-tree relative w-full"
+          data-pause-offscreen={pauseOffscreen && !nearView ? "true" : undefined}
           role="img"
           ref={treeRef}
           viewBox="0 0 620 390"

@@ -93,7 +93,7 @@ export function LandingWalkthrough({ ships }: { ships: Ship[] }) {
           <div className="landing-figure-header"><span>FIG 0.1 — LIVING RECORD</span><span className="landing-figure-status"><i aria-hidden="true" />{ships.length} ships logged</span></div>
           <div className="landing-tree-viewport" ref={treeViewportRef}>
             <motion.div className="landing-tree-parallax" style={reducedMotion ? undefined : { y: treeY, rotateX: treeRotateX }}>
-              <ProofTree animateLeavesOnView ships={ships} />
+              <ProofTree animateLeavesOnView pauseOffscreen ships={ships} />
             </motion.div>
           </div>
           <p className="landing-figure-caption">Illustrative example · Each ship adds a leaf.</p>

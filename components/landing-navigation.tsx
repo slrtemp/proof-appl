@@ -45,8 +45,14 @@ export function LandingNavigation({ signedIn }: { signedIn: boolean }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const updateScrollState = () => setScrolled(window.scrollY > 40);
-    updateScrollState();
+    let isScrolled = window.scrollY > 40;
+    setScrolled(isScrolled);
+    const updateScrollState = () => {
+      const next = window.scrollY > 40;
+      if (next === isScrolled) return;
+      isScrolled = next;
+      setScrolled(next);
+    };
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
