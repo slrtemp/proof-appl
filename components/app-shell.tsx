@@ -8,7 +8,7 @@ import { HeaderAction, MainNavigation } from "@/components/main-navigation";
 import { ProofMark } from "@/components/proof-mark";
 import { getViewer } from "@/lib/viewer";
 
-export async function AppShell({ children, marketing = false }: { children: ReactNode; marketing?: boolean }) {
+export async function AppShell({ children, marketing = false, landingCta = false }: { children: ReactNode; marketing?: boolean; landingCta?: boolean }) {
   const { user } = await getViewer();
   const signedIn = Boolean(user);
   const publicLayout = marketing || !signedIn;
@@ -27,7 +27,14 @@ export async function AppShell({ children, marketing = false }: { children: Reac
               <Link className="hidden text-xs text-muted hover:text-foreground sm:inline" href="/welcome#about">About</Link>
               <Link className="text-xs text-muted hover:text-foreground" href="/pricing">Pricing</Link>
               {!signedIn && <Link className="hidden text-xs text-muted hover:text-foreground sm:inline" href="/login">Sign in</Link>}
-              <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Enter Proof"}</Link>
+              {landingCta && !signedIn ? (
+                <div className="py-2 text-center">
+                  <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href="/login">Start your log (free)</Link>
+                  <p className="mt-1 text-[9px] text-muted">Free today. No credit card.</p>
+                </div>
+              ) : (
+                <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Enter Proof"}</Link>
+              )}
             </nav>
           ) : <>
             <MainNavigation />
