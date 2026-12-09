@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark" data-scroll-behavior="smooth">
-      <body className={inter.variable}>{children}</body>
+      <body className={`${inter.variable} antialiased selection:bg-purple-500/30 selection:text-amber-100`}>{children}</body>
     </html>
   );
 }

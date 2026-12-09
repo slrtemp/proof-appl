@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { CATEGORIES, CATEGORY_COLORS, type Ship } from "@/lib/types";
-import { LandingShipCounter } from "@/components/landing-motion";
+import { LandingShipCounter, useLandingReducedMotion } from "@/components/landing-motion";
 
 const LEAF_POSITIONS = [
   [310, 77, -35], [278, 91, 15], [342, 92, -10], [247, 108, 25], [370, 108, -28],
@@ -50,8 +51,11 @@ function nearestBranch(x: number, y: number) {
 
 const LEAF_ANCHORS = LEAF_POSITIONS.map(([x, y]) => nearestBranch(x, y));
 
-export function ProofTree({ ships, animateLeaves = false, animateCounter = false, decorative = false }: { ships: Ship[]; animateLeaves?: boolean; animateCounter?: boolean; decorative?: boolean }) {
+export function ProofTree({ ships, animateLeaves = false, animateLeavesOnView = false, animateCounter = false, decorative = false, highlightShipId, rollCounter = false }: { ships: Ship[]; animateLeaves?: boolean; animateLeavesOnView?: boolean; animateCounter?: boolean; decorative?: boolean; highlightShipId?: string; rollCounter?: boolean }) {
   const treeId = useId().replace(/:/g, "");
+  const treeRef = useRef<SVGSVGElement>(null);
+  const inView = useInView(treeRef, { once: false, amount: 0.15 });
+  const reducedMotion = useLandingReducedMotion();
   const [hoveredLeaf, setHoveredLeaf] = useState<number | null>(null);
   const visibleLeaves = Math.min(ships.length, LEAF_POSITIONS.length);
   const leaves = Array.from({ length: visibleLeaves }, (_, index) => {
@@ -60,6 +64,7 @@ export function ProofTree({ ships, animateLeaves = false, animateCounter = false
       : Math.floor((index * ships.length) / visibleLeaves);
     return { position: LEAF_POSITIONS[index], ship: ships[shipIndex], index };
   });
+  const newestLeafIndex = leaves.reduce<number | null>((newest, leaf) => newest === null || leaf.ship.created_at >= leaves[newest].ship.created_at ? leaf.index : newest, null);
 
   return (
     <section className={`overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#15191a] via-[#111415] to-[#101213] p-5 sm:p-6${decorative ? " proof-tree-decorative" : ""}`} aria-labelledby={decorative ? undefined : `${treeId}-title`} aria-hidden={decorative || undefined}>
@@ -70,7 +75,7 @@ export function ProofTree({ ships, animateLeaves = false, animateCounter = false
           <p className="mt-1 text-xs leading-5 text-muted">Each ship adds a leaf. Keep growing at your own pace.</p>
         </div>
         <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/10 px-3 py-1.5 text-[10px] tabular-nums text-muted">
-          <LandingShipCounter count={ships.length} animate={animateCounter} />
+          <LandingShipCounter count={ships.length} animate={animateCounter} roll={rollCounter} />
         </span>
       </div>}
 
@@ -80,6 +85,7 @@ export function ProofTree({ ships, animateLeaves = false, animateCounter = false
           aria-label={`A growing tree with ${visibleLeaves} leaves representing ${ships.length} ships logged`}
           className="proof-tree relative w-full"
           role="img"
+          ref={treeRef}
           viewBox="0 0 620 390"
         >
           <defs>
@@ -101,22 +107,31 @@ export function ProofTree({ ships, animateLeaves = false, animateCounter = false
           <path d="M308 225 C284 203 275 177 272 146 C269 126 255 111 238 100" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M310 199 C331 178 338 153 340 128 C344 108 361 96 377 87" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M307 326 C289 343 275 353 257 358 M312 326 C331 344 346 352 365 358" fill="none" stroke="#604633" strokeLinecap="round" strokeWidth="6" />
-          {leaves.map(({ position: [x, y, rotation], ship, index }) => (
-            <g key={`${x}-${y}`} onMouseEnter={() => setHoveredLeaf(index)} onMouseLeave={() => setHoveredLeaf(null)}>
+          {leaves.map(({ position: [x, y, rotation], ship, index }) => {
+            const leaf = <path
+              className={`proof-tree-leaf${animateLeavesOnView && index === newestLeafIndex ? " proof-tree-leaf-newest" : ""}${ship.id === highlightShipId ? " proof-tree-leaf-draft" : ""}`}
+              d="M0 0 C-2-7 3-14 12-16 C15-8 11-1 0 0Z"
+              fill={`var(--proof-leaf-${ship.category.toLowerCase()})`}
+              opacity=".9"
+              style={{ animationDelay: `${(index % 9) * -0.35}s` }}
+            />;
+            return <g key={`${x}-${y}`} onMouseEnter={() => setHoveredLeaf(index)} onMouseLeave={() => setHoveredLeaf(null)}>
               <path d={`M${LEAF_ANCHORS[index].x} ${LEAF_ANCHORS[index].y} L${x} ${y}`} fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="2" />
               <g className="proof-tree-leaf-hover" transform={`translate(${x} ${y}) rotate(${rotation})`}>
-                <g className={animateLeaves ? "proof-tree-leaf-growth" : undefined} style={animateLeaves ? { animationDelay: `${index * 35}ms` } : undefined}>
-                <path
-                  className="proof-tree-leaf"
-                  d="M0 0 C-2-7 3-14 12-16 C15-8 11-1 0 0Z"
-                  fill={`var(--proof-leaf-${ship.category.toLowerCase()})`}
-                  opacity=".9"
-                  style={{ animationDelay: `${(index % 9) * -0.35}s` }}
-                />
-                </g>
+                {ship.id === highlightShipId ? (
+                  <motion.g key={ship.id} initial={reducedMotion ? false : { scale: 0.75, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28, mass: 0.8 }} style={{ transformOrigin: "0px 0px" }}>{leaf}</motion.g>
+                ) : animateLeavesOnView ? (
+                  <motion.g
+                    className="proof-tree-scroll-leaf"
+                    initial={reducedMotion ? false : { scale: 0.6, opacity: 0 }}
+                    animate={inView || reducedMotion ? { scale: 1, opacity: 1 } : { scale: 0.6, opacity: 0 }}
+                    transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 30, delay: inView ? index * 0.06 : 0 }}
+                    style={{ transformOrigin: "0px 0px" }}
+                  >{leaf}</motion.g>
+                ) : <g className={animateLeaves ? "proof-tree-leaf-growth" : undefined} style={animateLeaves ? { animationDelay: `${index * 35}ms` } : undefined}>{leaf}</g>}
               </g>
-            </g>
-          ))}
+            </g>;
+          })}
           {ships.length === 0 && (
             <g aria-hidden="true">
               <path d="M311 105 C296 94 293 82 296 71 C309 75 316 86 311 105Z" fill="#4ade80" opacity=".8" />

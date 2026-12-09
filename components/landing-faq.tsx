@@ -48,9 +48,10 @@ export function LandingFaq() {
                   </button>
                 </h3>
                 <motion.div
-                  animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                  animate={{ opacity: isOpen ? 1 : 0 }}
                   aria-hidden={!isOpen}
                   className="landing-faq-answer"
+                  hidden={!isOpen}
                   id={answerId}
                   inert={!isOpen}
                   initial={false}

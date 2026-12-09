@@ -20,6 +20,8 @@ Proof is a Next.js App Router application for logging one thing you shipped each
 
 Signed-out visitors see the landing page and a small illustrative preview. Enter Proof opens sign-in or account creation. The old demo link redirects to that preview; browser-only demo entries are not imported or deleted.
 
+The landing-page test ship is a separate, replaceable draft stored in the current browser and origin. After signing in on that same origin, visitors can review and explicitly save it in their daily log. If a ship already exists today, the draft never replaces the saved ship automatically.
+
 ## Configure Supabase Auth and Postgres
 
 1. Create a Supabase project.
@@ -41,7 +43,7 @@ The GitHub and Google buttons work after the corresponding provider credentials 
 Set the canonical URL and provider redirects consistently; a mismatch between apex and `www` can prevent the auth cookie from being set on the callback host.
 
 - **Production URL:** `NEXT_PUBLIC_SITE_URL=https://www.tryproof.net`. The app permanently redirects `tryproof.net` to `www.tryproof.net`.
-- **Supabase → Authentication → URL Configuration:** set **Site URL** to `https://www.tryproof.net` and add `https://www.tryproof.net/auth/callback` to **Redirect URLs**. For local testing, add the local callback origin you use and set `NEXT_PUBLIC_SITE_URL` to that same origin.
+- **Supabase → Authentication → URL Configuration:** set **Site URL** to `https://www.tryproof.net` and allow `https://www.tryproof.net/auth/callback?next=**` under **Redirect URLs**. Proof includes a `next` query parameter in sign-in callbacks; allowing only the exact callback without it can send users to the Site URL instead. For local testing on port 3000, allow `http://localhost:3000/auth/callback?next=**` as well. If `NEXT_PUBLIC_SITE_URL` is set locally, it must match the local origin.
 - **GitHub OAuth App:** set its authorization callback URL to `https://<project-ref>.supabase.co/auth/v1/callback`, then configure the matching client ID and secret in Supabase’s GitHub provider.
 - **Google OAuth client:** add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI, then configure the matching client ID and secret in Supabase’s Google provider.
 - **Email sign-in/confirmation:** Supabase email links return to `/auth/callback` on `NEXT_PUBLIC_SITE_URL`; allow that callback in the redirect URL list.

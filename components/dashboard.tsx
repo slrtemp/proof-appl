@@ -15,8 +15,7 @@ import type { Profile, Ship, ShipCategory } from "@/lib/types";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
 import type { Project } from "@/lib/projects";
 import { dashboardStats, sparklinePath } from "@/lib/dashboard-stats";
-
-const MAX_SHIP_LENGTH = 280;
+import { DRAFT_SHIP_KEY, MAX_SHIP_LENGTH, parseDraftShip, type DraftShip } from "@/lib/draft-ship";
 
 export function Dashboard({
   profile,
@@ -59,8 +58,29 @@ export function Dashboard({
   const [showLink, setShowLink] = useState(Boolean(initialTodayShip?.link));
   const [showMoreShips, setShowMoreShips] = useState(false);
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
+  const [draftShip, setDraftShip] = useState<DraftShip | null>(null);
+  const [draftApplied, setDraftApplied] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const formDateRef = useRef(today);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(DRAFT_SHIP_KEY);
+      if (!saved) return;
+      const draft = parseDraftShip(JSON.parse(saved) as unknown);
+      setDraftShip(draft);
+      if (!initialTodayShip) {
+        setBody(draft.body);
+        setCategory(draft.category);
+        setDraftApplied(true);
+      }
+    } catch (storageError) {
+      console.error("Could not read the test ship.", storageError);
+      setError("Your test ship could not be read from browser storage.");
+    }
+    // The form starts from the server snapshot; do not overwrite later edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -93,11 +113,13 @@ export function Dashboard({
     if (formDateRef.current === today) return;
     formDateRef.current = today;
     const todayShip = ships.find((ship) => ship.shipped_on === today);
+    if (!todayShip && draftApplied) return;
+    if (todayShip) setDraftApplied(false);
     setBody(todayShip?.body ?? "");
     setCategory(todayShip?.category ?? "");
     setLink(todayShip?.link ?? "");
     setShowLink(Boolean(todayShip?.link));
-  }, [ships, today]);
+  }, [ships, today, draftApplied]);
 
   useEffect(() => {
     const quickLog = () => {
@@ -151,6 +173,27 @@ export function Dashboard({
   const builderProgress = useMemo(() => getBuilderProgress(ships, stats), [ships, stats]);
   const existingTodayShip = ships.find((ship) => ship.shipped_on === today);
   const isRestDay = restDays.includes(today);
+
+  function applyDraft() {
+    if (!draftShip) return;
+    setBody(draftShip.body);
+    setCategory(draftShip.category);
+    setLink("");
+    setShowLink(false);
+    setDraftApplied(true);
+    inputRef.current?.focus();
+  }
+
+  function discardDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_SHIP_KEY);
+      setDraftShip(null);
+      setDraftApplied(false);
+    } catch (storageError) {
+      console.error("Could not remove the test ship.", storageError);
+      setError("Your test ship could not be removed from browser storage.");
+    }
+  }
 
   async function toggleRestDay() {
     if (restSubmitting) return;
@@ -239,6 +282,20 @@ export function Dashboard({
       }
       const result = await response.json() as { ship: Ship };
       setShips((current) => [result.ship, ...current.filter((ship) => ship.shipped_on !== today)]);
+      if (draftApplied && draftShip) {
+        try {
+          const saved = window.localStorage.getItem(DRAFT_SHIP_KEY);
+          const currentDraft = saved ? parseDraftShip(JSON.parse(saved) as unknown) : null;
+          if (currentDraft && currentDraft.body === draftShip.body && currentDraft.category === draftShip.category) {
+            window.localStorage.removeItem(DRAFT_SHIP_KEY);
+          }
+          setDraftShip(null);
+          setDraftApplied(false);
+        } catch (storageError) {
+          console.error("Could not remove the saved test ship.", storageError);
+          setError("Your ship was saved, but the test draft could not be removed from this browser.");
+        }
+      }
     } catch (submitError) {
       setShips(before);
       setConfirmation(null);
@@ -265,12 +322,16 @@ export function Dashboard({
       body={body}
       category={category}
       confirmation={confirmation}
+      draftShip={draftShip}
+      draftApplied={draftApplied}
       existingTodayShip={existingTodayShip}
       greeting={`Good to see you, ${greetingName}`}
       insight={insight}
       isRestDay={isRestDay}
       link={link}
       onBodyChange={setBody}
+      onApplyDraft={applyDraft}
+      onDiscardDraft={discardDraft}
       onCategoryChange={setCategory}
       onLinkChange={setLink}
       onRestDay={() => void toggleRestDay()}
@@ -359,12 +420,16 @@ function ProofDashboardHome({
   submitting,
   isRestDay,
   confirmation,
+  draftShip,
+  draftApplied,
   error,
   toast,
   existingTodayShip,
   inputRef,
   submitShip,
   onBodyChange,
+  onApplyDraft,
+  onDiscardDraft,
   onCategoryChange,
   onLinkChange,
   onShowLink,
@@ -391,12 +456,16 @@ function ProofDashboardHome({
   submitting: boolean;
   isRestDay: boolean;
   confirmation: string[] | null;
+  draftShip: DraftShip | null;
+  draftApplied: boolean;
   error: string;
   toast: string;
   existingTodayShip: Ship | undefined;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   submitShip: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   onBodyChange: (value: string) => void;
+  onApplyDraft: () => void;
+  onDiscardDraft: () => void;
   onCategoryChange: (value: ShipCategory | "") => void;
   onLinkChange: (value: string) => void;
   onShowLink: () => void;
@@ -458,6 +527,11 @@ function ProofDashboardHome({
       <section id="daily-log" className="proof-log-panel proof-spotlight-card" data-proof-card aria-labelledby="proof-log-title">
         <div className="proof-log-heading"><div><p>A moment for your work</p><h2 id="proof-log-title">{existingTodayShip ? "Keep today’s progress current." : "What moved forward today?"}</h2></div><button type="button" onClick={onRestDay} disabled={restSubmitting}>{restSubmitting ? "Saving…" : isRestDay ? "Remove rest day" : "Mark rest day"}</button></div>
         {confirmation && <div className="proof-inline-status" role="status"><button type="button" aria-label="Dismiss confirmation" onClick={onDismissConfirmation}><X size={14} /></button>{confirmation.map((line) => <p key={line}>{line}</p>)}</div>}
+        {draftShip && <div className="proof-draft-notice" role="status">
+          <p>{draftApplied ? "Your test ship is ready to review. It isn’t saved until you log it." : "You have a test ship from the landing page. Using it replaces this form, not your saved ship."}</p>
+          {!draftApplied && <button type="button" onClick={onApplyDraft}>Use test ship</button>}
+          <button type="button" onClick={onDiscardDraft}>Clear test draft</button>
+        </div>}
         <form onSubmit={submitShip}>
           {isRestDay && <p className="proof-inline-status" role="status">Today is marked as a rest day. Remove it before logging a ship.</p>}
           <label className="sr-only" htmlFor="ship-body">What moved forward today?</label>
