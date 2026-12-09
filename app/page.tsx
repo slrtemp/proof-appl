@@ -4,6 +4,7 @@ import { Dashboard } from "@/components/dashboard";
 import { createClient } from "@/lib/supabase/server";
 import { getBillingNotice, hasProAccess, needsBillingPortal, type SubscriptionRecord } from "@/lib/billing";
 import type { Profile, Ship } from "@/lib/types";
+import type { Project } from "@/lib/projects";
 import { getDateKey } from "@/lib/dates";
 
 export default async function HomePage() {
@@ -15,10 +16,12 @@ export default async function HomePage() {
         { data: profile, error: profileError },
         { data: ships, error: shipsError },
         { data: restDays, error: restDaysError },
+        { data: projects, error: projectsError },
       ] = await Promise.all([
         supabase.from("profiles").select("id,username,full_name,tagline,bio,location,website,avatar_url,is_verified,timezone,created_at").eq("id", user.id).single(),
         supabase.from("ships").select("id,user_id,body,category,link,shipped_on,created_at").eq("user_id", user.id).order("shipped_on", { ascending: false }).limit(400),
         supabase.from("rest_days").select("rest_on").eq("user_id", user.id).order("rest_on", { ascending: false }).limit(1000),
+        supabase.from("projects").select("id,user_id,title,summary,outcome,is_public,is_featured,theme,created_at,updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(8),
       ]);
       if (profileError) {
         console.error("Could not load the signed-in Proof profile.", profileError);
@@ -31,6 +34,9 @@ export default async function HomePage() {
       if (restDaysError) {
         console.error("Could not load the signed-in Proof rest days.", restDaysError);
         throw new Error("Could not load your rest days.");
+      }
+      if (projectsError) {
+        console.error("Could not load the signed-in Proof projects.", projectsError);
       }
       const { data: subscription, error: subscriptionError } = await supabase
         .from("subscriptions")
@@ -54,6 +60,8 @@ export default async function HomePage() {
             hasBilling={needsBillingPortal(typedSubscription)}
             initialShips={(ships ?? []) as Ship[]}
             initialRestDays={(restDays ?? []).map((restDay) => restDay.rest_on)}
+            initialProjects={(projects ?? []) as Project[]}
+            projectsError={projectsError ? "Your projects could not be loaded. Try refreshing the page." : null}
             isPro={isPro}
             timeZone={timezone}
             todayKey={getDateKey(new Date(), timezone)}

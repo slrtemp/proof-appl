@@ -1,28 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent, ReactNode, RefObject } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, Code2, Link2, Megaphone, Palette, Plus, Rocket, Sparkles, X, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, Check, Plus, Sparkles, X, Zap } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ProofTree } from "@/components/proof-tree";
 import { getBuilderProgress } from "@/lib/gamification";
 import { dateLabel, getStreakStats } from "@/lib/streaks";
 import { getDateKey } from "@/lib/dates";
-import { buildWeeklyRecap, describeConfirmation, describeRecapComparison, formatRecapRange, getShipConfirmation } from "@/lib/recap";
+import { buildWeeklyRecap, describeRecapComparison, formatRecapRange } from "@/lib/recap";
 import type { Profile, Ship, ShipCategory } from "@/lib/types";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
+import type { Project } from "@/lib/projects";
+import { dashboardStats, sparklinePath } from "@/lib/dashboard-stats";
 
 const MAX_SHIP_LENGTH = 280;
-const CATEGORY_ICONS: Record<ShipCategory, LucideIcon> = {
-  Code: Code2,
-  Design: Palette,
-  Marketing: Megaphone,
-  Launch: Rocket,
-  Learning: BookOpen,
-};
 
 export function Dashboard({
   profile,
@@ -34,6 +28,8 @@ export function Dashboard({
   timeZone = "UTC",
   todayKey,
   goal = "",
+  initialProjects = [],
+  projectsError = null,
 }: {
   goal?: string;
   profile: Profile;
@@ -44,6 +40,8 @@ export function Dashboard({
   billingNotice?: string | null;
   timeZone?: string;
   todayKey?: string;
+  initialProjects?: Project[];
+  projectsError?: string | null;
 }) {
   const [activeTimeZone, setActiveTimeZone] = useState(timeZone);
   const today = activeTimeZone === timeZone && todayKey ? todayKey : getDateKey(new Date(), activeTimeZone);
@@ -60,7 +58,9 @@ export function Dashboard({
   const [restSubmitting, setRestSubmitting] = useState(false);
   const [showLink, setShowLink] = useState(Boolean(initialTodayShip?.link));
   const [showMoreShips, setShowMoreShips] = useState(false);
+  const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const formDateRef = useRef(today);
 
   useEffect(() => {
     const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -90,21 +90,50 @@ export function Dashboard({
   }, [activeTimeZone]);
 
   useEffect(() => {
+    if (formDateRef.current === today) return;
+    formDateRef.current = today;
     const todayShip = ships.find((ship) => ship.shipped_on === today);
     setBody(todayShip?.body ?? "");
     setCategory(todayShip?.category ?? "");
     setLink(todayShip?.link ?? "");
     setShowLink(Boolean(todayShip?.link));
-  }, [activeTimeZone, ships, today]);
+  }, [ships, today]);
 
   useEffect(() => {
     const quickLog = () => {
-      document.querySelector("#daily-log")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelector("#daily-log")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
       inputRef.current?.focus({ preventScroll: true });
     };
     window.addEventListener("proof:quick-log", quickLog);
+    if (window.location.hash === "#daily-log") quickLog();
     return () => window.removeEventListener("proof:quick-log", quickLog);
   }, []);
+
+  useEffect(() => {
+    const showShip = (event: Event) => {
+      if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
+      setShowMoreShips(true);
+      setSelectedShipId(event.detail);
+    };
+    window.addEventListener("proof:show-ship", showShip);
+    if (window.location.hash.startsWith("#ship-")) {
+      setShowMoreShips(true);
+      setSelectedShipId(window.location.hash.slice(6));
+    }
+    return () => window.removeEventListener("proof:show-ship", showShip);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedShipId || !showMoreShips) return;
+    const element = document.getElementById(`ship-${selectedShipId}`);
+    if (element) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      element.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      element.focus({ preventScroll: true });
+    }
+    setSelectedShipId(null);
+  }, [selectedShipId, showMoreShips]);
 
   useEffect(() => {
     if (!toast) return;
@@ -191,12 +220,12 @@ export function Dashboard({
     const previousForm = { body, category, link, showLink };
     const next = [optimistic, ...ships.filter((ship) => ship.shipped_on !== today)];
     setShips(next);
-    setBody(existingTodayShip ? cleanBody : "");
-    setLink(existingTodayShip ? normalizedLink ?? "" : "");
-    setCategory(existingTodayShip ? optimistic.category : "");
-    setShowLink(existingTodayShip ? Boolean(normalizedLink) : false);
-    setToast(existingTodayShip ? "Today’s ship updated." : "Ship logged. Keep showing up.");
-    setConfirmation(existingTodayShip ? null : describeConfirmation(getShipConfirmation(next, restDays, today, activeTimeZone)));
+    setBody(cleanBody);
+    setLink(normalizedLink ?? "");
+    setCategory(optimistic.category);
+    setShowLink(Boolean(normalizedLink));
+    setToast(existingTodayShip ? "Today’s ship updated." : "Ship logged.");
+    setConfirmation(existingTodayShip ? null : ["Your ship has been added to your tree."]);
 
     try {
       const response = await fetch("/api/ships", {
@@ -204,16 +233,12 @@ export function Dashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body: cleanBody, category: category || null, link: normalizedLink }),
       });
-      if (response.status !== 401 && response.status !== 503) {
-        if (!response.ok) {
-          const result = await response.json() as { error?: string };
-          throw new Error(result.error || "Your ship could not be saved.");
-        }
-        const result = await response.json() as { ship: Ship };
-        setShips((current) => [result.ship, ...current.filter((ship) => ship.shipped_on !== today)]);
-      } else {
-        throw new Error("Sign in to save ships to your account.");
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || "Your ship could not be saved.");
       }
+      const result = await response.json() as { ship: Ship };
+      setShips((current) => [result.ship, ...current.filter((ship) => ship.shipped_on !== today)]);
     } catch (submitError) {
       setShips(before);
       setConfirmation(null);
@@ -228,228 +253,248 @@ export function Dashboard({
     }
   }
 
+  const overview = dashboardStats(sortedShips, today);
+  const insight = overview.weekShips
+    ? `You shipped ${overview.weekShips} ${overview.weekShips === 1 ? "thing" : "things"} in the last 7 days${overview.topCategory ? `, mostly ${overview.topCategory}` : ""}.`
+    : "A quiet week is still part of the work.";
+  const greetingName = profile.full_name?.trim() || profile.username;
+  const recentShips = sortedShips.slice(0, showMoreShips ? 8 : 4);
+
   return (
-    <main className="proof-page-enter mx-auto max-w-[1160px] px-5 py-9 sm:px-8 sm:py-14">
-      <header className="proof-panel mb-8 flex flex-wrap items-end justify-between gap-6 rounded-[24px] border border-indigo-200/[0.12] p-6 sm:mb-10 sm:p-9">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/75">Your space <span className="px-2 text-indigo-200/35">/</span> {new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${today}T12:00:00.000Z`))}</p>
-          <h1 className="mt-4 font-serif text-[38px] leading-[1.08] sm:text-[52px]">Your work, <em className="text-indigo-200">in progress.</em></h1>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-[#a6a6b5] sm:text-base">The work doesn&apos;t need to be finished to be worth remembering.</p>
-        </div>
-        <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.14] bg-black/10 px-4 text-sm text-[#dedee9] transition-colors hover:border-indigo-200/30 hover:bg-white/[0.05] hover:text-white" href={`/${profile.username}`}>Your public page <ArrowUpRight size={15} /></Link>
-      </header>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-12">
-        <div className="min-w-0 space-y-10">
-
-          <motion.section
-            animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[24px] border border-white/[0.1] bg-[#111113] p-5 shadow-xl shadow-black/10 sm:p-8"
-            initial={{ opacity: 0, y: 6 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            aria-labelledby="log-title"
-            id="daily-log"
-          >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 size-56 rounded-full bg-indigo-400/[0.06] blur-3xl" />
-            <div className="relative">
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-indigo-200/75">{existingTodayShip ? "Today’s entry" : "A moment for your work"}</p>
-                  <h2 className="mt-2 text-xl font-medium sm:text-2xl" id="log-title">{existingTodayShip ? "Keep today’s progress current." : "What moved forward today?"}</h2>
-                  <p className="mt-2 text-sm leading-6 text-muted">One small step is enough.</p>
-                </div>
-                <span className="hidden rounded-full border border-white/[0.08] bg-black/10 px-2.5 py-1.5 text-[10px] text-muted sm:block">Ctrl + Enter</span>
-              </div>
-              {confirmation && (
-                <div className="mb-4 rounded-control border border-emerald-200/15 bg-emerald-200/[0.04] p-4" role="status">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-medium text-emerald-100">Logged for today.</p>
-                    <button aria-label="Dismiss" className="text-muted hover:text-foreground" onClick={() => setConfirmation(null)} type="button"><X size={14} /></button>
-                  </div>
-                  <ul className="mt-2 space-y-1 text-xs leading-5 text-muted">{confirmation.map((line) => <li key={line}>{line}</li>)}</ul>
-                </div>
-              )}
-              <form onSubmit={submitShip}>
-                <label className="sr-only" htmlFor="ship-body">What moved forward today?</label>
-                {isRestDay && <p className="mb-3 rounded-control border border-white/[0.08] bg-background p-3 text-xs leading-5 text-muted" role="status">Today is marked as a rest day. You can remove it below if you want to log a ship instead.</p>}
-                <div className="group rounded-[18px] border border-white/[0.1] bg-[#0c0d12] p-1.5 transition-colors focus-within:border-indigo-300/40">
-                <div className="flex items-center justify-between px-3 pt-2.5 text-[10px] font-medium uppercase tracking-[0.14em] text-indigo-200/65">
-                  <span>Your daily entry</span><span className="normal-case tracking-normal text-muted">One step is enough</span>
-                </div>
-                <textarea
-                className="min-h-[138px] w-full resize-y border-0 bg-transparent px-3 pb-3 pt-4 text-base leading-7 text-foreground placeholder:text-muted/55 focus:outline-none focus:ring-0"
-                id="ship-body"
-                maxLength={MAX_SHIP_LENGTH}
-                onChange={(event) => setBody(event.target.value)}
-                onKeyDown={(event) => {
-                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-                placeholder="Tell the story of one small thing you moved forward…"
-                ref={inputRef}
-                value={body}
-              />
-              </div>
-              <fieldset className="mt-4">
-                <legend className="mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Choose a lane <span className="normal-case tracking-normal text-muted/70">· optional</span></legend>
-                <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((option) => {
-                    const Icon = CATEGORY_ICONS[option];
-                    const selected = category === option;
-                    const color = CATEGORY_COLORS[option];
-                    return (
-                      <button
-                        aria-pressed={selected}
-                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-[background-color,border-color,color,transform] hover:-translate-y-px ${selected ? "text-foreground" : "border-white/[0.08] bg-black/10 text-muted hover:border-white/[0.16] hover:text-foreground"}`}
-                        key={option}
-                        onClick={() => setCategory((current) => current === option ? "" : option)}
-                        style={selected ? { color, borderColor: `${color}70`, backgroundColor: `${color}18` } : undefined}
-                        type="button"
-                      >
-                        <Icon size={13} />{option}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
-                <button
-                  className={`inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-accent ${showLink ? "bg-white/[0.07] text-foreground" : "text-muted hover:bg-white/[0.04] hover:text-foreground"}`}
-                  onClick={() => setShowLink((value) => !value)}
-                  type="button"
-                >
-                  {showLink ? <X size={14} /> : <Link2 size={14} />}
-                  {showLink ? "Remove reference" : "Attach a reference"}
-                </button>
-                <span aria-live="polite" className={`ml-auto text-[11px] tabular-nums ${body.length > MAX_SHIP_LENGTH - 30 ? "text-amber-200" : "text-muted"}`}>{body.length}<span className="text-muted/60"> / {MAX_SHIP_LENGTH}</span></span>
-                <Button className="min-h-11 h-11 min-w-[142px] px-4 shadow-lg shadow-indigo-950/30" disabled={submitting || isRestDay || !body.trim()}>
-                  {submitting ? "Saving…" : existingTodayShip ? "Update entry" : "Save today’s ship"}
-                  {!submitting && <ArrowRight size={14} />}
-                </Button>
-              </div>
-              {showLink && (
-                <div className="mt-3 animate-in fade-in slide-in-from-top-1">
-                  <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-muted" htmlFor="ship-link">Work reference</label>
-                  <input
-                    className="min-h-11 w-full rounded-control border border-white/[0.08] bg-[#0b0b0e]/80 px-3.5 text-sm text-foreground placeholder:text-muted focus:border-indigo-300/35 focus:outline-none focus:ring-2 focus:ring-indigo-400/[0.12]"
-                    id="ship-link"
-                    onChange={(event) => setLink(event.target.value)}
-                    placeholder="Link to what you shipped"
-                    inputMode="url"
-                    type="text"
-                    value={link}
-                  />
-                </div>
-              )}
-              {error && <p className="mt-3 text-xs text-red-300" role="alert">{error}</p>}
-              {!error && <p className="mt-3 text-xs leading-5 text-muted">One entry each day. You can update it as the day unfolds.</p>}
-            </form>
-            </div>
-          </motion.section>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
-            <p className="text-xs leading-5 text-muted">Rest is part of the work <span className="text-white/20">·</span> {restDays.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length}/2 rest days used this month</p>
-            <button className="inline-flex min-h-11 items-center text-xs font-medium text-indigo-200 hover:text-white disabled:opacity-60" disabled={restSubmitting} onClick={() => void toggleRestDay()} type="button">{restSubmitting ? "Saving…" : isRestDay ? "Remove today’s rest day" : "Mark today as a rest day"}</button>
+    <ProofDashboardHome
+      body={body}
+      category={category}
+      confirmation={confirmation}
+      existingTodayShip={existingTodayShip}
+      greeting={`Good to see you, ${greetingName}`}
+      insight={insight}
+      isRestDay={isRestDay}
+      link={link}
+      onBodyChange={setBody}
+      onCategoryChange={setCategory}
+      onLinkChange={setLink}
+      onRestDay={() => void toggleRestDay()}
+      onShowLink={() => { if (showLink) setLink(""); setShowLink((value) => !value); }}
+      onDismissConfirmation={() => setConfirmation(null)}
+      onToggleMoreShips={() => setShowMoreShips((value) => !value)}
+      projects={initialProjects}
+      projectsError={projectsError}
+      recentShips={recentShips}
+      showMoreShips={showMoreShips}
+      username={profile.username}
+      restSubmitting={restSubmitting}
+      ships={sortedShips}
+      showLink={showLink}
+      submitting={submitting}
+      submitShip={submitShip}
+      today={today}
+      error={error}
+      toast={toast}
+      overview={overview}
+      inputRef={inputRef}
+    >
+      <section className="proof-dashboard-extras" aria-label="Your account and insights">
+        <details className="proof-spotlight-card proof-extras-card" data-proof-card>
+          <summary>See your weekly recap</summary>
+          <div className="mt-3 space-y-2 text-sm text-muted">
+            <p>{recap.total} {recap.total === 1 ? "ship" : "ships"} · {formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>
+            {recap.byCategory.length > 0 && <p>{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
+            {recapComparison && <p>{recapComparison}</p>}
+            {recap.goalLine ? <p>{recap.goalLine}</p> : <Link className="text-indigo-200 hover:text-white" href="/settings">Add a goal in Settings</Link>}
           </div>
+        </details>
+        {billingNotice && <p className="proof-extras-card proof-spotlight-card" role="status">{billingNotice}</p>}
+        {isPro ? <details className="proof-spotlight-card proof-extras-card" data-proof-card><summary>Your progress &amp; insights</summary><div className="mt-4 grid gap-3 md:grid-cols-2"><BuilderProgressCard progress={builderProgress} /><CanopyReportCard ships={ships} progress={builderProgress} today={today} /></div><div className="mt-3 flex flex-wrap gap-4 text-sm"><Link href="/analytics">View analytics ↗</Link>{hasBilling && <Link href="/settings#plan">Manage billing ↗</Link>}</div></details>
+          : <div className="proof-spotlight-card proof-extras-card" data-proof-card><h2 className="text-sm font-medium">Proof Pro</h2><p className="mt-2 text-sm text-muted">Feature your projects, create a printable portfolio, and see patterns in your progress.</p><Link className="mt-3 inline-flex text-sm text-indigo-200 hover:text-white" href={hasBilling ? "/settings#plan" : "/pricing"}>{hasBilling ? "Manage billing" : "Pro coming soon"} <ArrowUpRight size={14} /></Link></div>}
+      </section>
+    </ProofDashboardHome>
+  );
 
-          <ProofTree ships={sortedShips} />
 
-          <section aria-labelledby="timeline-title">
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The work log</p>
-                <h2 className="mt-1.5 text-xl font-medium tracking-[-0.04em]" id="timeline-title">Recent ships</h2>
-                <p className="mt-1 text-xs text-muted">The work, as it happened.</p>
-              </div>
-              <span className="rounded-full border border-white/[0.08] px-3 py-1.5 text-[10px] tabular-nums text-muted">{sortedShips.length} entries</span>
-            </div>
-            {sortedShips.length ? (
-              <div>
-              <div className="grid gap-x-6 border-t border-white/[0.08] sm:grid-cols-2" id="recent-ships-list">
-                {sortedShips.slice(0, showMoreShips ? 8 : 4).map((ship, index) => (
-                  <motion.article
-                    animate={{ opacity: 1, y: 0 }}
-                    className="group relative flex min-w-0 gap-3 border-b border-white/[0.08] py-5"
-                    initial={{ opacity: 0, y: 5 }}
-                    key={ship.id}
-                    transition={{ duration: 0.18, delay: Math.min(index * 0.025, 0.15), ease: "easeOut" }}
-                  >
-                    <time className="w-16 shrink-0 pt-1 text-xs leading-5 text-muted" dateTime={ship.shipped_on}>{ship.shipped_on === today ? "Today" : dateLabel(ship.shipped_on)}</time>
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-[15px] leading-6 text-foreground">{ship.body}</p>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border px-2.5 py-1 text-[10px] font-medium" style={{ color: CATEGORY_COLORS[ship.category], borderColor: `${CATEGORY_COLORS[ship.category]}40`, backgroundColor: `${CATEGORY_COLORS[ship.category]}12` }}>{ship.category}</span>
-                        {ship.link && <a className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 text-[10px] text-muted transition-colors hover:border-white/[0.16] hover:text-foreground" href={ship.link} rel="noopener noreferrer ugc" target="_blank">View work <ArrowUpRight size={11} /></a>}
-                      </div>
-                    </div>
-                  </motion.article>
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-                {sortedShips.length > 4 && <button className="min-h-11 text-xs font-medium text-indigo-200 hover:text-white" type="button" aria-controls="recent-ships-list" aria-expanded={showMoreShips} onClick={() => setShowMoreShips(value => !value)}>{showMoreShips ? "Show fewer" : `Show ${Math.min(sortedShips.length, 8) - 4} more`}</button>}
-                {sortedShips.length > 8 && <Link className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted hover:text-foreground" href={`/${profile.username}`}>View full public archive <ArrowUpRight size={13}/></Link>}
-              </div>
-              </div>
-            ) : <TimelineEmptyState onLog={() => inputRef.current?.focus()} />}
-          </section>
+}
+
+function relativeTime(ship: Ship, today: string) {
+  if (ship.shipped_on === today) return "Today";
+  const date = new Date(`${ship.shipped_on}T12:00:00.000Z`);
+  const now = new Date(`${today}T12:00:00.000Z`);
+  const days = Math.max(0, Math.round((now.getTime() - date.getTime()) / 86400000));
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  return dateLabel(ship.shipped_on);
+}
+
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / 650, 1);
+      setDisplay(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <strong aria-label={String(value)}>{display}</strong>;
+}
+
+function ProofDashboardHome({
+  greeting,
+  insight,
+  ships,
+  overview,
+  recentShips,
+  projects,
+  projectsError,
+  today,
+  body,
+  category,
+  link,
+  showLink,
+  submitting,
+  isRestDay,
+  confirmation,
+  error,
+  toast,
+  existingTodayShip,
+  inputRef,
+  submitShip,
+  onBodyChange,
+  onCategoryChange,
+  onLinkChange,
+  onShowLink,
+  onDismissConfirmation,
+  onToggleMoreShips,
+  showMoreShips,
+  username,
+  onRestDay,
+  restSubmitting,
+  children,
+}: {
+  greeting: string;
+  insight: string;
+  ships: Ship[];
+  overview: ReturnType<typeof dashboardStats>;
+  recentShips: Ship[];
+  projects: Project[];
+  projectsError: string | null;
+  today: string;
+  body: string;
+  category: ShipCategory | "";
+  link: string;
+  showLink: boolean;
+  submitting: boolean;
+  isRestDay: boolean;
+  confirmation: string[] | null;
+  error: string;
+  toast: string;
+  existingTodayShip: Ship | undefined;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  submitShip: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  onBodyChange: (value: string) => void;
+  onCategoryChange: (value: ShipCategory | "") => void;
+  onLinkChange: (value: string) => void;
+  onShowLink: () => void;
+  onDismissConfirmation: () => void;
+  onToggleMoreShips: () => void;
+  showMoreShips: boolean;
+  username: string;
+  onRestDay: () => void;
+  restSubmitting: boolean;
+  children: ReactNode;
+}) {
+  const ringProgress = Math.min(overview.monthDays / overview.daysElapsed, 1);
+
+  return (
+    <main className="proof-page-enter proof-dashboard mx-auto max-w-[1160px] px-5 pb-24 pt-10 sm:px-8 sm:pt-12">
+      <header className="proof-dashboard-heading">
+        <div>
+          <h1>{greeting}</h1>
+          <p>{insight}</p>
         </div>
+      </header>
 
-        <aside className="space-y-7 lg:pt-1">
-          <section className="proof-panel rounded-[20px] border border-indigo-200/[0.12] p-5" aria-labelledby="projects-title">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/70">The bigger picture</p>
-            <h2 className="mt-3 font-serif text-2xl" id="projects-title">Give your work a story.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted">Collect the steps behind a project and share them when you&apos;re ready.</p>
-            <Link className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-indigo-200 hover:text-white" href="/projects">Explore your projects <ArrowRight size={14}/></Link>
-          </section>
-          <section className="rounded-[20px] border border-white/[0.08] bg-surface p-5" aria-label="Last 7 days">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-200/75">A little look back</p>
-            <p className="mt-3 text-lg font-medium">{recap.total} {recap.total === 1 ? "ship" : "ships"} in the last 7 days</p>
-            <p className="mt-1 text-xs leading-5 text-muted">{formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>
-            <details className="mt-4 border-t border-white/[0.08] pt-2">
-              <summary className="min-h-11 cursor-pointer py-3 text-xs font-medium text-muted hover:text-foreground">See your recap</summary>
-              <div className="space-y-2 pb-1 text-xs leading-5 text-muted">
-                <p>{stats.total} ships logged · {stats.current} day current streak</p>
-                {recap.byCategory.length > 0 && <p>{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
-                {recapComparison && <p>{recapComparison}</p>}
-                <p>Best streak this week: {recap.bestStreak} days</p>
-                {recap.goalLine ? <p className="text-foreground/80">{recap.goalLine}</p> : <Link className="inline-block text-indigo-200/80 hover:text-indigo-100" href="/settings">Add a goal in Settings</Link>}
-              </div>
-            </details>
-          </section>
+      <section className="proof-stat-grid" aria-label="Your weekly overview">
+        <article className="proof-stat-card proof-spotlight-card" data-proof-card>
+          <div className="proof-stat-head"><span>Ships in the last 7 days</span></div>
+          <div className="proof-stat-content"><AnimatedNumber value={overview.weekShips} /><svg aria-hidden="true" className="proof-sparkline" viewBox="0 0 120 44"><path pathLength="1" d={sparklinePath(overview.shipsByDay)} /></svg></div>
+        </article>
+        <article className="proof-stat-card proof-spotlight-card" data-proof-card>
+          <div className="proof-stat-head"><span>Active days</span><span className="proof-stat-delta">This month</span></div>
+          <div className="proof-stat-content"><AnimatedNumber value={overview.monthDays} /><svg aria-label={`${overview.monthDays} active days out of ${overview.daysElapsed} days this month`} className="proof-progress-ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" className="proof-ring-track" /><circle cx="28" cy="28" r="23" pathLength="1" className="proof-ring-value" style={{ "--ring-progress": ringProgress } as CSSProperties} /></svg></div>
+        </article>
+        <article className="proof-stat-card proof-spotlight-card" data-proof-card>
+          <div className="proof-stat-head"><span>Categories explored</span><span className="proof-stat-delta">Last 7 days</span></div>
+          <div className="proof-stat-content"><AnimatedNumber value={overview.categoryCount} /><svg aria-hidden="true" className="proof-sparkline" viewBox="0 0 120 44"><path pathLength="1" d={sparklinePath(overview.categoriesByDay)} /></svg></div>
+        </article>
+      </section>
 
-          {billingNotice &&  <p className="rounded-card border border-amber-200/10 bg-amber-200/[0.04] p-4 text-xs leading-5 text-muted" role="status">{billingNotice}</p>}
-          {isPro && <details className="border-t border-white/[0.08] pt-4"><summary className="min-h-11 cursor-pointer text-xs font-medium text-muted hover:text-foreground">Your progress &amp; insights</summary><div className="space-y-4"><BuilderProgressCard progress={builderProgress} /><CanopyReportCard ships={ships} progress={builderProgress} today={today} /></div></details>}
-
-          {!isPro && (
-            <section className="group block rounded-card border border-white/[0.08] bg-[#111113] p-5 transition-colors hover:border-white/[0.14]" aria-labelledby="pro-teaser-title">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-medium" id="pro-teaser-title">Proof Pro</h2>
-              </div>
-              <p className="text-xs leading-5 text-muted">Feature your best projects, create a printable portfolio, and see the patterns behind your progress.</p>
-              <p className="mt-3 text-[10px] leading-4 text-muted">{hasBilling ? "Update your payment method or subscription in the billing portal." : "Pro isn’t open yet. Join the waitlist and we’ll email you once."}</p>
-              <Link className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control bg-accent px-3 text-xs font-medium text-white transition-colors hover:bg-[#7476ff]" href={hasBilling ? "/settings#plan" : "/pricing"}>
-                {hasBilling ? "Manage billing" : "Pro coming soon"} <ArrowUpRight size={13} />
-              </Link>
-            </section>
-          )}
-          {isPro && (
-            <>
-              <Link className="group flex min-h-11 items-center justify-between rounded-card border border-white/[0.08] bg-surface px-4 text-xs font-medium transition-colors hover:border-white/[0.15]" href="/analytics">
-                View your analytics <ArrowUpRight className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" size={14} />
-              </Link>
-              {hasBilling && <Link className="group flex min-h-11 items-center justify-between rounded-card border border-white/[0.08] bg-surface px-4 text-xs font-medium transition-colors hover:border-white/[0.15]" href="/settings#plan">
-                Manage billing <ArrowUpRight className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" size={14} />
-              </Link>}
-            </>
-          )}
+      <section className="proof-main-grid">
+        <article className="proof-tree-window proof-spotlight-card" data-proof-card>
+          <div className="proof-tree-window-bar"><span aria-hidden="true" className="proof-window-dots"><i /><i /><i /></span><span>Your Proof tree · {ships.length} {ships.length === 1 ? "ship" : "ships"}</span></div>
+          <ProofTree animateCounter animateLeaves ships={ships} />
+        </article>
+        <aside className="proof-recent-card proof-spotlight-card" data-proof-card aria-labelledby="proof-recent-title">
+          <div className="proof-panel-heading"><h2 id="proof-recent-title">Recent ships</h2><span>{ships.length}</span></div>
+          {recentShips.length ? <div className="proof-recent-list" id="recent-ships-list">
+            {recentShips.map((ship) => (
+              <article className="proof-recent-row" id={`ship-${ship.id}`} key={ship.id} tabIndex={-1}>
+                <span className="proof-category-dot" style={{ background: CATEGORY_COLORS[ship.category] }} />
+                <span className="proof-recent-body">{ship.body}{ship.link && <a className="proof-recent-link" href={ship.link} target="_blank" rel="noopener noreferrer ugc" aria-label={`View work: ${ship.body}`}>View work ↗</a>}</span>
+                <span className="proof-recent-meta">{ship.category}<i>{relativeTime(ship, today)}</i></span>
+              </article>
+            ))}
+          </div> : <TimelineEmptyState onLog={() => inputRef.current?.focus()} />}
+          {ships.length > 4 && <button className="proof-recent-more" type="button" aria-controls="recent-ships-list" aria-expanded={showMoreShips} onClick={onToggleMoreShips}>{showMoreShips ? "Show fewer" : `Show ${Math.min(ships.length, 8) - 4} more`}</button>}
+          {ships.length > 8 && <Link className="proof-recent-more" href={`/${username}`}>View full public archive ↗</Link>}
         </aside>
-      </div>
-      {toast && (
-        <div className="fixed bottom-5 left-1/2 z-50 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-control border border-white/[0.1] bg-elevated px-4 text-sm shadow-xl shadow-black/30" role="status">
-          <Check className="text-foreground" size={15} />{toast}
+      </section>
+
+      <section id="daily-log" className="proof-log-panel proof-spotlight-card" data-proof-card aria-labelledby="proof-log-title">
+        <div className="proof-log-heading"><div><p>A moment for your work</p><h2 id="proof-log-title">{existingTodayShip ? "Keep today’s progress current." : "What moved forward today?"}</h2></div><button type="button" onClick={onRestDay} disabled={restSubmitting}>{restSubmitting ? "Saving…" : isRestDay ? "Remove rest day" : "Mark rest day"}</button></div>
+        {confirmation && <div className="proof-inline-status" role="status"><button type="button" aria-label="Dismiss confirmation" onClick={onDismissConfirmation}><X size={14} /></button>{confirmation.map((line) => <p key={line}>{line}</p>)}</div>}
+        <form onSubmit={submitShip}>
+          {isRestDay && <p className="proof-inline-status" role="status">Today is marked as a rest day. Remove it before logging a ship.</p>}
+          <label className="sr-only" htmlFor="ship-body">What moved forward today?</label>
+          <textarea id="ship-body" ref={inputRef} maxLength={MAX_SHIP_LENGTH} value={body} onChange={(event) => onBodyChange(event.target.value)} onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} placeholder="Tell the story of one small thing you moved forward…" />
+          <div className="proof-log-controls">
+            <div className="proof-category-list">
+              {CATEGORIES.map((option) => (
+                <button key={option} type="button" aria-pressed={category === option} onClick={() => onCategoryChange(category === option ? "" : option)}><span style={{ background: CATEGORY_COLORS[option] }} />{option}</button>
+              ))}
+            </div>
+            <div className="proof-log-submit">
+              <button type="button" onClick={onShowLink}>{showLink ? "Remove link" : "Attach a link"}</button>
+              <span>{body.length}/{MAX_SHIP_LENGTH}</span>
+              <Button disabled={submitting || isRestDay || !body.trim()} className="proof-primary-button">{submitting ? "Saving…" : existingTodayShip ? "Update ship" : "Log a ship"}<ArrowRight size={14}/></Button>
+            </div>
+          </div>
+          {showLink && <><label className="sr-only" htmlFor="ship-link">Work reference</label><input id="ship-link" className="proof-link-input" type="text" inputMode="url" value={link} onChange={(event) => onLinkChange(event.target.value)} placeholder="Link to what you shipped" /></>}
+          {error && <p className="proof-inline-error" role="alert">{error}</p>}
+        </form>
+      </section>
+
+      <section className="proof-projects-section" aria-labelledby="proof-projects-title">
+        <div className="proof-projects-heading"><h2 id="proof-projects-title">Projects</h2><Link href="/projects">View all <ArrowRight size={14}/></Link></div>
+        {projectsError && <p className="proof-inline-error" role="alert">{projectsError}</p>}
+        <div className="proof-project-grid">
+          {projects.slice(0, 3).map((project) => (
+            <Link href={`/projects/${project.id}`} className="proof-project-card proof-spotlight-card" data-proof-card key={project.id}>
+              <div className="proof-project-preview"><ProofTree ships={[]} decorative /></div>
+              <div className="proof-project-meta"><h3>{project.title}</h3><p>{project.summary || "Open project"}</p></div>
+            </Link>
+          ))}
+          <Link href="/projects/new" className="proof-project-card proof-project-dashed proof-spotlight-card" data-proof-card><Plus size={18}/><span>New project</span></Link>
         </div>
-      )}
+      </section>
+
+      {children}
+      {toast && <div className="proof-toast" role="status"><Check size={15}/>{toast}</div>}
     </main>
   );
 }
@@ -483,7 +528,7 @@ function BuilderProgressCard({ progress }: { progress: ReturnType<typeof getBuil
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        {progress.milestones.map((milestone) => {
+        {progress.milestones.filter((milestone) => !/streak/i.test(milestone.title)).map((milestone) => {
           const complete = milestone.progress >= milestone.goal;
           return (
             <div className={`rounded-control border p-3 ${complete ? "border-amber-200/15 bg-amber-200/[0.05]" : "border-white/[0.07] bg-background"}`} key={milestone.title}>
@@ -512,7 +557,7 @@ function CanopyReportCard({ ships, progress, today }: { ships: Ship[]; progress:
   const categoryCounts = new Map(CATEGORIES.map((category) => [category, ships.filter((ship) => ship.category === category).length]));
   const strongestCategory = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1])[0];
   const nextMilestone = progress.milestones
-    .filter((milestone) => milestone.progress < milestone.goal)
+    .filter((milestone) => milestone.progress < milestone.goal && !/streak/i.test(milestone.title))
     .sort((a, b) => (a.goal - a.progress) - (b.goal - b.progress))[0];
   const difference = currentMonthShips - previousMonthShips;
 

@@ -1,33 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { BarChart3, ChevronDown, FolderOpen, House, Settings2, UserRound, Users } from "lucide-react";
+import { BarChart3, ChevronDown, Plus, Settings2 } from "lucide-react";
+
+export function LogShipButton() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  function logShip() {
+    if (pathname === "/") {
+      window.dispatchEvent(new Event("proof:quick-log"));
+    } else {
+      router.push("/#daily-log");
+    }
+  }
+
+  return (
+    <button type="button" className="proof-log-button" aria-label="Log a ship" onClick={logShip}>
+      <Plus size={14} aria-hidden="true" /><span>Log a ship</span>
+    </button>
+  );
+}
 
 export function MainNavigation() {
   const pathname = usePathname();
   const links = [
-    { href: "/", label: "Home", icon: <House size={14} /> },
-    { href: "/projects", label: "Projects", icon: <FolderOpen size={14} /> },
-    { href: "/community", label: "Community", icon: <Users size={14} /> },
-    { href: "/profile", label: "Profile", icon: <UserRound size={14} /> },
+    { href: "/", label: "Home" },
+    { href: "/projects", label: "Projects" },
+    { href: "/profile", label: "Profile" },
   ];
 
   return (
-    <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto border-t border-white/[0.06] py-1 sm:justify-center lg:order-none lg:w-auto lg:border-0 lg:py-0" aria-label="Main navigation">
-      {links.map(({ href, label, icon }) => {
+    <nav className="order-3 grid w-full grid-cols-3 border-t border-white/[0.07] lg:order-none lg:flex lg:w-auto lg:items-center lg:gap-1 lg:border-0" aria-label="Main navigation">
+      {links.map(({ href, label }) => {
         const route = href.split("#")[0];
         const active = pathname === route || (route !== "/" && pathname.startsWith(`${route}/`));
         return (
           <Link
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-[11px] transition-colors sm:px-3 sm:text-[12px] ${active ? "bg-white/[0.06] text-foreground" : "text-muted hover:bg-white/[0.04] hover:text-foreground"}`}
+            className={`proof-workspace-link relative inline-flex min-h-11 items-center justify-center px-1 text-[10px] font-semibold uppercase tracking-[0.09em] transition-colors sm:px-3 lg:px-4 ${active ? "text-indigo-100" : "text-[#aaaab8] hover:text-foreground"}`}
             href={href}
             key={href}
           >
-            {icon}
             <span>{label}</span>
+            {active && <span aria-hidden="true" className="proof-workspace-active" />}
           </Link>
         );
       })}
@@ -58,7 +76,7 @@ export function HeaderAction({ signedIn }: { signedIn: boolean }) {
           event.currentTarget.querySelector("summary")?.focus();
         }
       }}>
-        <summary className={`${className} cursor-pointer list-none border-indigo-300/20 bg-indigo-400/[0.08] text-foreground hover:bg-indigo-400/[0.13] [&::-webkit-details-marker]:hidden`}>
+        <summary className={`${className} !min-h-11 cursor-pointer list-none !rounded-full border-white/[0.1] bg-white/[0.04] text-foreground hover:bg-white/[0.08] [&::-webkit-details-marker]:hidden`}>
           <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-300" />
           <span>Account</span><ChevronDown size={13} />
         </summary>

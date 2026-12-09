@@ -17,7 +17,8 @@ const config: Config = {
       },
       borderRadius: { card: "16px", control: "10px" },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       keyframes: {
         shimmer: {

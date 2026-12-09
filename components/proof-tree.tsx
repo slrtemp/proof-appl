@@ -1,6 +1,8 @@
 "use client";
 
+import { useId, useState } from "react";
 import { CATEGORIES, CATEGORY_COLORS, type Ship } from "@/lib/types";
+import { LandingShipCounter } from "@/components/landing-motion";
 
 const LEAF_POSITIONS = [
   [310, 77, -35], [278, 91, 15], [342, 92, -10], [247, 108, 25], [370, 108, -28],
@@ -48,27 +50,29 @@ function nearestBranch(x: number, y: number) {
 
 const LEAF_ANCHORS = LEAF_POSITIONS.map(([x, y]) => nearestBranch(x, y));
 
-export function ProofTree({ ships }: { ships: Ship[] }) {
+export function ProofTree({ ships, animateLeaves = false, animateCounter = false, decorative = false }: { ships: Ship[]; animateLeaves?: boolean; animateCounter?: boolean; decorative?: boolean }) {
+  const treeId = useId().replace(/:/g, "");
+  const [hoveredLeaf, setHoveredLeaf] = useState<number | null>(null);
   const visibleLeaves = Math.min(ships.length, LEAF_POSITIONS.length);
   const leaves = Array.from({ length: visibleLeaves }, (_, index) => {
     const shipIndex = visibleLeaves === ships.length
       ? index
       : Math.floor((index * ships.length) / visibleLeaves);
-    return { position: LEAF_POSITIONS[index], category: ships[shipIndex].category, index };
+    return { position: LEAF_POSITIONS[index], ship: ships[shipIndex], index };
   });
 
   return (
-    <section className="overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#15191a] via-[#111415] to-[#101213] p-5 sm:p-6" aria-labelledby="proof-tree-title">
-      <div className="flex items-start justify-between gap-4">
+    <section className={`overflow-hidden rounded-card border border-white/[0.08] bg-gradient-to-br from-[#15191a] via-[#111415] to-[#101213] p-5 sm:p-6${decorative ? " proof-tree-decorative" : ""}`} aria-labelledby={decorative ? undefined : `${treeId}-title`} aria-hidden={decorative || undefined}>
+      {!decorative && <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-200/75">A living record</p>
-          <h2 className="mt-1.5 text-lg font-medium" id="proof-tree-title">Your Proof tree</h2>
+          <h2 className="mt-1.5 text-lg font-medium" id={`${treeId}-title`}>Your Proof tree</h2>
           <p className="mt-1 text-xs leading-5 text-muted">Each ship adds a leaf. Keep growing at your own pace.</p>
         </div>
         <span className="shrink-0 rounded-full border border-white/[0.08] bg-black/10 px-3 py-1.5 text-[10px] tabular-nums text-muted">
-          {ships.length} {ships.length === 1 ? "ship" : "ships"}
+          <LandingShipCounter count={ships.length} animate={animateCounter} />
         </span>
-      </div>
+      </div>}
 
       <div className="relative mx-auto mt-1 max-w-[560px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-[18%] top-[12%] h-2/3 rounded-full bg-emerald-300/[0.06] blur-3xl" />
@@ -79,35 +83,37 @@ export function ProofTree({ ships }: { ships: Ship[] }) {
           viewBox="0 0 620 390"
         >
           <defs>
-            <linearGradient id="proof-tree-trunk" x1="0" x2="1" y1="0" y2="1">
+            <linearGradient id={`${treeId}-trunk`} x1="0" x2="1" y1="0" y2="1">
               <stop offset="0" stopColor="#9b7450" />
               <stop offset="0.55" stopColor="#705039" />
               <stop offset="1" stopColor="#49382e" />
             </linearGradient>
-            <linearGradient id="proof-tree-ground" x1="0" x2="1">
+            <linearGradient id={`${treeId}-ground`} x1="0" x2="1">
               <stop offset="0" stopColor="#4c6550" stopOpacity=".15" />
               <stop offset=".5" stopColor="#80946e" stopOpacity=".42" />
               <stop offset="1" stopColor="#4c6550" stopOpacity=".15" />
             </linearGradient>
           </defs>
-          <path d="M108 357 Q310 339 512 357" fill="none" stroke="url(#proof-tree-ground)" strokeLinecap="round" strokeWidth="2" />
-          <path d="M309 353 C306 313 313 280 307 244 C300 210 306 174 310 137 C312 118 307 100 312 83" fill="none" stroke="url(#proof-tree-trunk)" strokeLinecap="round" strokeWidth="17" />
+          <path d="M108 357 Q310 339 512 357" fill="none" stroke={`url(#${treeId}-ground)`} strokeLinecap="round" strokeWidth="2" />
+          <path d="M309 353 C306 313 313 280 307 244 C300 210 306 174 310 137 C312 118 307 100 312 83" fill="none" stroke={`url(#${treeId}-trunk)`} strokeLinecap="round" strokeWidth="17" />
           <path d="M309 292 C285 270 268 246 251 217 C235 190 208 178 180 169" fill="none" stroke="#72513a" strokeLinecap="round" strokeWidth="10" />
           <path d="M308 265 C335 244 355 222 373 194 C391 170 416 157 444 151" fill="none" stroke="#72513a" strokeLinecap="round" strokeWidth="10" />
           <path d="M308 225 C284 203 275 177 272 146 C269 126 255 111 238 100" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M310 199 C331 178 338 153 340 128 C344 108 361 96 377 87" fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="7" />
           <path d="M307 326 C289 343 275 353 257 358 M312 326 C331 344 346 352 365 358" fill="none" stroke="#604633" strokeLinecap="round" strokeWidth="6" />
-          {leaves.map(({ position: [x, y, rotation], category, index }) => (
-            <g key={`${x}-${y}`}>
+          {leaves.map(({ position: [x, y, rotation], ship, index }) => (
+            <g key={`${x}-${y}`} onMouseEnter={() => setHoveredLeaf(index)} onMouseLeave={() => setHoveredLeaf(null)}>
               <path d={`M${LEAF_ANCHORS[index].x} ${LEAF_ANCHORS[index].y} L${x} ${y}`} fill="none" stroke="#805b3f" strokeLinecap="round" strokeWidth="2" />
-              <g transform={`translate(${x} ${y}) rotate(${rotation})`}>
+              <g className="proof-tree-leaf-hover" transform={`translate(${x} ${y}) rotate(${rotation})`}>
+                <g className={animateLeaves ? "proof-tree-leaf-growth" : undefined} style={animateLeaves ? { animationDelay: `${index * 35}ms` } : undefined}>
                 <path
                   className="proof-tree-leaf"
                   d="M0 0 C-2-7 3-14 12-16 C15-8 11-1 0 0Z"
-                  fill={CATEGORY_COLORS[category]}
+                  fill={`var(--proof-leaf-${ship.category.toLowerCase()})`}
                   opacity=".9"
                   style={{ animationDelay: `${(index % 9) * -0.35}s` }}
                 />
+                </g>
               </g>
             </g>
           ))}
@@ -118,20 +124,26 @@ export function ProofTree({ ships }: { ships: Ship[] }) {
             </g>
           )}
         </svg>
+        {hoveredLeaf !== null && leaves[hoveredLeaf] && (
+          <div className="proof-tree-tooltip" role="tooltip" style={{ left: `${LEAF_POSITIONS[hoveredLeaf][0] / 620 * 100}%`, top: `${LEAF_POSITIONS[hoveredLeaf][1] / 390 * 100}%` }}>
+            <strong>{leaves[hoveredLeaf].ship.body}</strong>
+            <span>{leaves[hoveredLeaf].ship.category} · {leaves[hoveredLeaf].ship.shipped_on}</span>
+          </div>
+        )}
         <p className="sr-only">
           Each leaf represents a logged ship. The leaf colors correspond to Code, Design, Marketing, Launch, and Learning.
           {ships.length === 0 ? " The tree is ready for its first leaf." : ` There are ${ships.length} ships in this record.`}
         </p>
       </div>
 
-      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3" aria-label="Tree leaf work categories">
+      {!decorative && <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-3" aria-label="Tree leaf work categories">
         {CATEGORIES.map((category) => (
           <span className="inline-flex items-center gap-1.5 text-[10px] text-muted" key={category}>
-            <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[category] }} />
+            <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: `var(--proof-leaf-${category.toLowerCase()}, ${CATEGORY_COLORS[category]})` }} />
             {category}
           </span>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Command } from "lucide-react";
 
 import { CommandMenu } from "@/components/command-menu";
 import { AuthSessionSync } from "@/components/auth-session-sync";
-import { HeaderAction, MainNavigation } from "@/components/main-navigation";
+import { HeaderAction, LogShipButton, MainNavigation } from "@/components/main-navigation";
 import { ProofMark } from "@/components/proof-mark";
+import { LandingNavigation } from "@/components/landing-navigation";
 import { getViewer } from "@/lib/viewer";
+import { ProofCardSpotlight } from "@/components/proof-card-spotlight";
 
 export async function AppShell({ children, marketing = false, landingCta = false }: { children: ReactNode; marketing?: boolean; landingCta?: boolean }) {
   const { user } = await getViewer();
@@ -14,10 +15,11 @@ export async function AppShell({ children, marketing = false, landingCta = false
   const publicLayout = marketing || !signedIn;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className={`min-h-screen bg-background text-foreground${landingCta ? " landing-shell" : ""}${publicLayout ? "" : " proof-workspace"}`}>
+      {!publicLayout && <ProofCardSpotlight />}
       <AuthSessionSync signedIn={signedIn} />
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-background/85 backdrop-blur-2xl">
-        <div className="relative mx-auto flex min-h-[68px] max-w-[1180px] flex-wrap items-center justify-between gap-x-5 px-5 sm:px-8">
+      {landingCta ? <LandingNavigation signedIn={signedIn} /> : <header className={publicLayout ? "sticky top-0 z-40 border-b border-white/[0.07] bg-background/85 backdrop-blur-2xl" : "proof-workspace-header relative z-40 lg:sticky lg:top-0"}>
+        <div className={publicLayout ? "relative mx-auto flex min-h-[68px] max-w-[1180px] flex-wrap items-center justify-between gap-x-5 px-5 sm:px-8" : "proof-workspace-nav relative mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-3 px-3 py-1.5 sm:px-5 lg:min-h-[64px] lg:flex-nowrap lg:gap-x-5"}>
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-[-0.045em]" aria-label="Proof home">
             <ProofMark className="size-8 shadow-lg shadow-indigo-950/40" />
             <span className="text-base">proof</span>
@@ -27,14 +29,7 @@ export async function AppShell({ children, marketing = false, landingCta = false
               <Link className="hidden text-xs text-muted hover:text-foreground sm:inline" href="/welcome#about">About</Link>
               <Link className="text-xs text-muted hover:text-foreground" href="/pricing">Pricing</Link>
               {!signedIn && <Link className="hidden text-xs text-muted hover:text-foreground sm:inline" href="/login">Sign in</Link>}
-              {landingCta && !signedIn ? (
-                <div className="py-2 text-center">
-                  <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href="/login">Start your log (free)</Link>
-                  <p className="mt-1 text-[9px] text-muted">Free today. No credit card.</p>
-                </div>
-              ) : (
-                <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Enter Proof"}</Link>
-              )}
+              <Link className="inline-flex min-h-10 items-center rounded-control bg-accent px-3 text-xs font-medium text-white hover:bg-[#7476ff]" href={signedIn ? "/" : "/login"}>{signedIn ? "Dashboard" : "Enter Proof"}</Link>
             </nav>
           ) : <>
             <MainNavigation />
@@ -42,21 +37,21 @@ export async function AppShell({ children, marketing = false, landingCta = false
               <button
                 type="button"
                 data-command-trigger
-                className="inline-flex min-h-10 items-center gap-2 rounded-control border border-white/[0.08] px-3 text-xs text-muted transition-colors hover:border-white/[0.16] hover:text-foreground"
+                className="proof-command-pill inline-flex min-h-10 items-center gap-2 rounded-[9px] border border-white/[0.08] px-3 text-xs text-[#b8b8c5] transition-colors hover:border-white/[0.14] hover:text-foreground"
                 aria-label="Open quick actions"
                 title="Quick actions (Ctrl/⌘ K)"
               >
-                <Command size={15} />
-                <span className="hidden xl:inline">Quick actions</span>
+                <span>Search</span><kbd>⌘K</kbd>
               </button>
+              <LogShipButton />
               <HeaderAction signedIn={signedIn} />
             </div>
           </>}
         </div>
-      </header>
+      </header>}
       {children}
       {!publicLayout && <CommandMenu />}
-      <footer className="border-t border-white/[0.06] bg-black/10">
+      <footer className={`border-t border-white/[0.06] bg-black/10${landingCta ? " landing-footer" : ""}`}>
         <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-5 py-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <Link className="inline-flex items-center gap-2.5 transition-colors hover:text-foreground" href="/" aria-label="Proof home">
             <ProofMark className="size-6" />
