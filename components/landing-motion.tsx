@@ -12,6 +12,36 @@ export function useLandingReducedMotion() {
   return mounted && Boolean(reducedMotion);
 }
 
+export function LandingMobileScrollOptimization() {
+  useEffect(() => {
+    const page = document.querySelector(".landing-page");
+    if (!page) return;
+
+    const touchDevice = window.matchMedia("(hover: none) and (pointer: coarse)");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const resume = () => {
+      page.removeAttribute("data-scrolling");
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+    };
+    const onScroll = () => {
+      if (!touchDevice.matches) return;
+      if (timer === undefined) page.setAttribute("data-scrolling", "");
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(resume, 150);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    touchDevice.addEventListener("change", resume);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      touchDevice.removeEventListener("change", resume);
+      resume();
+    };
+  }, []);
+
+  return null;
+}
+
 export function LandingReveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reducedMotion = useLandingReducedMotion();
 

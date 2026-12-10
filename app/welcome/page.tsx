@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles, Users } from "lucide-rea
 
 import { AppShell } from "@/components/app-shell";
 import { LandingFaq } from "@/components/landing-faq";
-import { FounderNote, LandingHeadline, LandingHeroFrame, LandingReveal, LandingSpotlight, ScrollSection } from "@/components/landing-motion";
+import { FounderNote, LandingHeadline, LandingHeroFrame, LandingMobileScrollOptimization, LandingReveal, LandingSpotlight, ScrollSection } from "@/components/landing-motion";
 import { LandingSandbox } from "@/components/landing-sandbox";
 import { LandingWalkthrough } from "@/components/landing-walkthrough";
 import { getSiteUrl } from "@/lib/site-url";
@@ -49,6 +49,7 @@ export default async function WelcomePage() {
   return (
     <AppShell marketing landingCta>
       <main className="landing-page mx-auto w-full max-w-[1180px] px-5 pb-20 sm:px-8 sm:pb-28">
+        <LandingMobileScrollOptimization />
         <div aria-hidden="true" className="landing-atmosphere">
           <div className="landing-smoke landing-smoke-violet" />
           <div className="landing-smoke landing-smoke-indigo" />

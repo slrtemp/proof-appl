@@ -715,6 +715,9 @@ button, input, textarea, select {
 .landing-tree-viewport .proof-tree-leaf { filter: drop-shadow(0 0 8px rgb(168 85 247 / 35%)); }
 .landing-tree-viewport .proof-tree-leaf-newest { animation: proof-leaf-sway 4.5s ease-in-out infinite, landing-leaf-breathe 3s ease-in-out infinite; }
 .landing-page .proof-tree[data-pause-offscreen="true"] .proof-tree-leaf { animation-play-state: paused; }
+@media (hover: none) and (pointer: coarse) {
+  .landing-page[data-scrolling] .proof-tree-leaf { animation-play-state: paused; }
+}
 @keyframes landing-leaf-breathe { 50% { filter: drop-shadow(0 0 12px rgb(168 85 247 / 80%)); } }
 .landing-tree-viewport .proof-tree-leaf-growth { transform-box: fill-box; transform-origin: left bottom; animation: proof-leaf-grow .56s var(--proof-ease) both; }
 .landing-figure-caption { margin: 12px 0 0; color: var(--landing-muted); font-size: 11px; }
