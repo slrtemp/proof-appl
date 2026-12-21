@@ -21,11 +21,11 @@ export function DashboardSkeleton() {
           <div className="skeleton h-9 w-72 max-w-full rounded" />
           <div className="skeleton h-4 w-56 max-w-full rounded" />
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
             <div className="rounded-card border border-white/[0.08] bg-surface p-4" key={index}>
               <div className="skeleton h-7 w-12 rounded" />
-              <div className="skeleton mt-3 h-3 w-20 rounded" />
+              <div className="skeleton mt-3 h-3 w-20 max-w-full rounded" />
             </div>
           ))}
         </div>

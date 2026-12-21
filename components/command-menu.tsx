@@ -41,6 +41,7 @@ export function CommandMenu() {
   const [menuData, setMenuData] = useState<MenuData>({ projects: [], ships: [] });
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [visualViewport, setVisualViewport] = useState<{ top: number; height: number } | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -55,6 +56,21 @@ export function CommandMenu() {
     ];
     return items.filter((item) => fuzzyMatches(`${item.label} ${item.detail}`, query));
   }, [menuData, query]);
+
+  useEffect(() => {
+    if (!open || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    function updateViewport() {
+      setVisualViewport({ top: viewport.offsetTop, height: viewport.height });
+    }
+    updateViewport();
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      viewport.removeEventListener("scroll", updateViewport);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -157,16 +173,17 @@ export function CommandMenu() {
       {open && (
         <motion.div
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
           exit={{ opacity: 0 }}
           initial={reducedMotion ? false : { opacity: 0 }}
+          style={visualViewport ? { top: visualViewport.top, height: visualViewport.height, bottom: "auto" } : undefined}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="flex max-h-[calc(100dvh-2rem)] w-full max-w-[520px] flex-col overflow-hidden rounded-card border border-white/[0.1] bg-[#111113] shadow-2xl shadow-black/50"
+            className="flex max-h-full w-full max-w-[520px] flex-col overflow-hidden rounded-card border border-white/[0.1] bg-[#111113] shadow-2xl shadow-black/50"
             exit={{ opacity: 0, y: 8, scale: 0.99 }}
             initial={reducedMotion ? false : { opacity: 0, y: 8, scale: 0.99 }}
             role="dialog"
@@ -245,7 +262,7 @@ export function CommandMenu() {
       {showHelp && (
         <motion.div
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-black/65 px-4 pt-[20vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/65 px-4 py-4 pt-[min(20vh,6rem)] backdrop-blur-sm"
           exit={{ opacity: 0 }}
           initial={reducedMotion ? false : { opacity: 0 }}
           onMouseDown={(event) => { if (event.target === event.currentTarget) setShowHelp(false); }}
