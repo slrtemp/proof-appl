@@ -65,7 +65,7 @@ export async function AppShell({ children, marketing = false, landingCta = false
             <Link href="/privacy" className="transition-colors hover:text-foreground">Privacy</Link>
             <Link href="/terms" className="transition-colors hover:text-foreground">Terms</Link>
             <Link href="/support" className="transition-colors hover:text-foreground">Support</Link>
-            <a href="https://www.instagram.com/marski.jpg/" className="transition-colors hover:text-foreground" rel="noopener noreferrer" target="_blank">Follow the founder</a>
+            <a href="https://www.instagram.com/mrkiicy/" className="transition-colors hover:text-foreground" rel="noopener noreferrer" target="_blank">Follow the founder</a>
             <a href="mailto:support@tryproof.net" className="transition-colors hover:text-foreground">support@tryproof.net</a>
           </div>
         </div>

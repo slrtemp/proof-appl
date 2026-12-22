@@ -27,10 +27,12 @@ export function Dashboard({
   timeZone = "UTC",
   todayKey,
   goal = "",
+  goalError = null,
   initialProjects = [],
   projectsError = null,
 }: {
   goal?: string;
+  goalError?: string | null;
   profile: Profile;
   initialShips: Ship[];
   initialRestDays?: string[];
@@ -361,7 +363,7 @@ export function Dashboard({
             <p>{recap.total} {recap.total === 1 ? "ship" : "ships"} · {formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>
             {recap.byCategory.length > 0 && <p>{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
             {recapComparison && <p>{recapComparison}</p>}
-            {recap.goalLine ? <p>{recap.goalLine}</p> : <Link className="text-indigo-200 hover:text-white" href="/settings">Add a goal in Settings</Link>}
+            {goalError ? <p role="alert">{goalError}</p> : recap.goalLine ? <p>{recap.goalLine}</p> : <Link className="text-indigo-200 hover:text-white" href="/settings">Add a goal in Settings</Link>}
           </div>
         </details>
         {billingNotice && <p className="proof-extras-card proof-spotlight-card" role="status">{billingNotice}</p>}
