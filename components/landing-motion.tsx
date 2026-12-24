@@ -92,8 +92,8 @@ export function LandingHeroFrame({ children }: { children: ReactNode }) {
 export function LandingHeadline() {
   const reducedMotion = useLandingReducedMotion();
   return (
-    <h1 aria-label="The work behind the win, remembered." className="landing-hero-title" id="landing-title">
-      {["The work behind", "the win, remembered."].map((line, index) => (
+    <h1 aria-label="See how much you're actually building." className="landing-hero-title" id="landing-title">
+      {["See how much you're", "actually building."].map((line, index) => (
         <span className="landing-headline-mask" key={line}>
           <motion.span
             className="landing-headline-line"

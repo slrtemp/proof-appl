@@ -4,7 +4,6 @@ import { buildActivityMapSvg } from "@/lib/embed-map";
 import { getDateKey } from "@/lib/dates";
 import { getPublicProfile } from "@/lib/profiles";
 import { getSiteUrl } from "@/lib/site-url";
-import { getStreakStats } from "@/lib/streaks";
 
 const SVG_HEADERS = {
   "Content-Type": "image/svg+xml; charset=utf-8",
@@ -21,16 +20,14 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
   const data = await getPublicProfile(username.toLowerCase());
   if (!data) return new Response("Public profile not found.", { status: 404, headers: { "Cache-Control": "public, s-maxage=60" } });
 
-  const { profile, ships, restDays } = data;
+  const { profile, ships } = data;
   const timeZone = profile.timezone || "UTC";
   const now = new Date();
-  const stats = getStreakStats(ships, now, restDays, timeZone);
   const svg = buildActivityMapSvg({
     username: profile.username,
     shipDates: ships.map((ship) => ship.shipped_on),
     today: getDateKey(now, timeZone),
-    total: stats.total,
-    currentStreak: stats.current,
+    total: ships.length,
     profileUrl: `${getSiteUrl()}/${encodeURIComponent(profile.username)}`,
     theme: request.nextUrl.searchParams.get("theme") === "light" ? "light" : "dark",
   });

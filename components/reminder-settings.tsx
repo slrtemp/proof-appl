@@ -86,7 +86,7 @@ export function ReminderSettings({ initialEnabled, initialRecapEnabled = false, 
         <div className="space-y-6 rounded-card border border-white/[0.08] bg-surface p-5 sm:p-7">
           <GoalField initialGoal={initialGoal} />
           <EmailToggle description="Optional email around 9 a.m. in your timezone, only if you haven’t logged a ship or marked a rest day. Unsubscribe with one click." field="enabled" initialEnabled={initialEnabled} title="Daily reminder" />
-          <EmailToggle description="Optional Sunday-or-Monday email summarising your last 7 days: ships by category, streaks, and your goal. Skipped on weeks with no ships. Unsubscribe with one click." field="recapEnabled" initialEnabled={initialRecapEnabled} title="Weekly recap" />
+          <EmailToggle description="Optional Sunday-or-Monday email summarising the last completed week, including categories and your goal. Skipped on quiet weeks. Unsubscribe with one click." field="recapEnabled" initialEnabled={initialRecapEnabled} title="Weekly recap" />
         </div>
       </div>
     </section>

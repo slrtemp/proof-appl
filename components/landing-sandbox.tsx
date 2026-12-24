@@ -72,7 +72,7 @@ export function LandingSandbox({ exampleShips, signedIn }: { exampleShips: Ship[
     setCategory(clean.category);
     setSequence((current) => current + 1);
     try {
-      window.localStorage.setItem(DRAFT_SHIP_KEY, JSON.stringify(clean));
+      window.localStorage.setItem(DRAFT_SHIP_KEY, JSON.stringify({ ...clean, id: crypto.randomUUID() }));
       setStored(true);
     } catch (storageError) {
       console.error("Could not store the test ship.", storageError);

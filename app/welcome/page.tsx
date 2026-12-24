@@ -108,7 +108,7 @@ export default async function WelcomePage() {
           </section>
         </ScrollSection>
 
-        <LandingWalkthrough ships={exampleShips} />
+        <LandingWalkthrough />
 
         <ScrollSection className="landing-section">
           <section aria-labelledby="why-proof-title" className="landing-why">
@@ -117,14 +117,6 @@ export default async function WelcomePage() {
               <h2 className="landing-section-heading" id="why-proof-title">Why not just use<br /><em>Notes or GitHub?</em></h2>
             </div>
             <div className="landing-pillars">
-              <LandingReveal className="landing-bento-reveal">
-              <LandingSpotlight className="landing-pillar">
-                <div className="landing-pillar-top"><span>01 / CAPTURE</span><kbd>LOG</kbd></div>
-                <h3>All your work, not just code.</h3>
-                <p>A finished draft. A tricky fix. A new idea. Give the work a place to land.</p>
-                <div className="landing-category-pills">{CATEGORIES.map((category) => <span className={`landing-category-chip landing-category-${category.toLowerCase()}`} key={category}>{category}</span>)}</div>
-              </LandingSpotlight>
-              </LandingReveal>
               <LandingReveal className="landing-bento-reveal" delay={0.06}>
               <LandingSpotlight className="landing-pillar">
                 <div className="landing-pillar-top"><span>02 / PROFILE</span><kbd>SHARE</kbd></div>
@@ -150,28 +142,26 @@ export default async function WelcomePage() {
         <ScrollSection className="landing-section">
           <section aria-labelledby="plans-summary" className="landing-pro">
             <div className="landing-pro-copy">
-              <p className="landing-eyebrow"><Sparkles aria-hidden="true" size={13} /> A little more room / Proof Pro</p>
-              <h2 className="landing-section-heading" id="plans-summary">Your work deserves<br /><em>to go further.</em></h2>
-              <p className="landing-section-description">Curate the projects you’re proud of, see the progress behind them, and share a story that feels like yours.</p>
+              <p className="landing-eyebrow"><Sparkles aria-hidden="true" size={13} /> Introducing Proof Pro</p>
+              <h2 className="landing-section-heading" id="plans-summary">Make the work<br /><em>tell its story.</em></h2>
+              <p className="landing-section-description">Turn the small steps into something bigger. Curate your projects, see how they grow, and share them your way.</p>
+              <ul className="landing-pro-features">
+                <li>Curated portfolios</li><li>Project insights</li><li>Personalized share cards</li>
+              </ul>
               <div className="landing-pro-note">Free for the essentials. Pro is coming soon.</div>
               <Link className="landing-primary" href="/pricing">Explore Proof Pro <ArrowUpRight aria-hidden="true" size={15} /></Link>
             </div>
-            <LandingSpotlight className="landing-pro-visual">
-              <p className="landing-eyebrow">A place for your projects</p>
-              <p className="landing-pro-title">From first idea<br /><em>to finished work.</em></p>
-              <p className="landing-pro-description">Bring your project&apos;s updates together and show the work behind what you built.</p>
-            </LandingSpotlight>
-          </section>
-        </ScrollSection>
-
-        <ScrollSection className="landing-section">
-          <section aria-labelledby="corporate-title" className="landing-corporate">
-            <div>
-              <p className="landing-eyebrow">A new chapter / Coming soon</p>
-              <h2 id="corporate-title">Proof Corporate.</h2>
-              <p>A future space for teams to recognize the work behind the work. More details to come.</p>
+            <div className="landing-pro-stage" aria-hidden="true">
+              <div className="landing-pro-stage-glow" />
+              <div className="landing-pro-back-card landing-pro-back-card-one" />
+              <div className="landing-pro-back-card landing-pro-back-card-two" />
+              <div className="landing-pro-project">
+                <div className="landing-pro-project-header"><span>YOUR WORK / SELECTED</span><span>PRO ✦</span></div>
+                <div className="landing-pro-project-art"><div className="landing-pro-orbit landing-pro-orbit-one" /><div className="landing-pro-orbit landing-pro-orbit-two" /><div className="landing-pro-orb" /><span>THE WORK<br />BEHIND<br />THE WORK.</span></div>
+                <div className="landing-pro-project-footer"><div><span>PROJECT STORY</span><strong>Made one step at a time.</strong></div><ArrowUpRight size={17} /></div>
+              </div>
+              <div className="landing-pro-stage-label"><span /> A little more room to create</div>
             </div>
-            <Link href="/pricing">Join the Pro waitlist <ArrowRight aria-hidden="true" size={15} /></Link>
           </section>
         </ScrollSection>
 

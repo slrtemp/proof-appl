@@ -13,7 +13,7 @@ import { getPublicProfile } from "@/lib/profiles";
 import { getProfileTrails } from "@/lib/trails";
 import type { Project } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
-import { dateLabel, getStreakStats } from "@/lib/streaks";
+import { dateLabel } from "@/lib/streaks";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
 
 type ProfilePageProps = { params: Promise<{ username: string }> };
@@ -23,16 +23,15 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
   const data = await getPublicProfile(username);
   if (!data) return { title: "Builder not found" };
 
-  const { profile, ships, restDays } = data;
-  const stats = getStreakStats(ships, new Date(), restDays, profile.timezone || "UTC");
+  const { profile, ships } = data;
   const title = `${profile.full_name} — ships in public`;
-  const description = profile.bio || `${profile.tagline || "Building in public"}, with ${stats.total} ships and a ${stats.current}-day current streak. Follow ${profile.full_name}'s builder log on Proof.`;
+  const description = profile.bio || `${profile.tagline || "Building in public"}, with ${ships.length} ships. Follow ${profile.full_name}'s builder log on Proof.`;
   const image = `/api/cards/${encodeURIComponent(profile.username)}?format=landscape`;
   return {
     title,
     description,
     alternates: { canonical: `/${profile.username}` },
-    openGraph: { title, description, type: "profile", images: [{ url: image, width: 1200, height: 630, alt: `${profile.full_name}'s Proof shipping streak` }] },
+    openGraph: { title, description, type: "profile", images: [{ url: image, width: 1200, height: 630, alt: `${profile.full_name}'s Proof shipping record` }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
@@ -42,8 +41,7 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
   const data = await getPublicProfile(username);
   if (!data) notFound();
 
-  const { profile, ships, restDays } = data;
-  const stats = getStreakStats(ships, new Date(), restDays, profile.timezone || "UTC");
+  const { profile, ships } = data;
   const categoryCount = new Set(ships.map((ship) => ship.category)).size;
   const sortedShips = [...ships].sort((a, b) => b.shipped_on.localeCompare(a.shipped_on) || b.created_at.localeCompare(a.created_at));
   const recentByCategory = CATEGORIES
@@ -97,9 +95,7 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
                 </div>
               )}
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/[0.08] pt-5 text-xs text-muted" aria-label="Shipping statistics">
-                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.total}</strong> ships</span>
-                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.current}</strong> day streak</span>
-                <span><strong className="mr-1 text-sm font-medium text-foreground">{stats.longest}</strong> best streak</span>
+                <span><strong className="mr-1 text-sm font-medium text-foreground">{ships.length}</strong> ships</span>
                 <span><strong className="mr-1 text-sm font-medium text-foreground">{categoryCount}</strong> work lanes</span>
               </div>
               <details className="mt-5 border-t border-white/[0.08] pt-2">

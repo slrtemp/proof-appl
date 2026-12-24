@@ -8,9 +8,9 @@ import { ArrowRight, ArrowUpRight, Award, Check, Plus, Sparkles, X, Zap } from "
 import { Button } from "@/components/ui/button";
 import { ProofTree } from "@/components/proof-tree";
 import { getBuilderProgress } from "@/lib/gamification";
-import { dateLabel, getStreakStats } from "@/lib/streaks";
+import { dateLabel, shiftDate } from "@/lib/streaks";
 import { getDateKey } from "@/lib/dates";
-import { buildWeeklyRecap, describeRecapComparison, formatRecapRange } from "@/lib/recap";
+import { buildWeeklyRecap, describeRecapComparison, formatRecapRange, lastCompletedWeekEnd, recapHighlight } from "@/lib/recap";
 import type { Profile, Ship, ShipCategory } from "@/lib/types";
 import { CATEGORIES, CATEGORY_COLORS } from "@/lib/types";
 import type { Project } from "@/lib/projects";
@@ -28,11 +28,15 @@ export function Dashboard({
   todayKey,
   goal = "",
   goalError = null,
+  recapAnswers = [],
+  recapAnswersError = null,
   initialProjects = [],
   projectsError = null,
 }: {
   goal?: string;
   goalError?: string | null;
+  recapAnswers?: { week_start: string; answer: string }[];
+  recapAnswersError?: string | null;
   profile: Profile;
   initialShips: Ship[];
   initialRestDays?: string[];
@@ -66,20 +70,53 @@ export function Dashboard({
   const formDateRef = useRef(today);
 
   useEffect(() => {
+    let cancelled = false;
     try {
       const saved = window.localStorage.getItem(DRAFT_SHIP_KEY);
       if (!saved) return;
-      const draft = parseDraftShip(JSON.parse(saved) as unknown);
+      const raw: unknown = JSON.parse(saved);
+      const draft = parseDraftShip(raw);
+      const id = raw && typeof raw === "object" && "id" in raw && typeof raw.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw.id) ? raw.id : crypto.randomUUID();
+      const record = JSON.stringify({ ...draft, id });
+      if (record !== saved) window.localStorage.setItem(DRAFT_SHIP_KEY, record);
       setDraftShip(draft);
-      if (!initialTodayShip) {
-        setBody(draft.body);
-        setCategory(draft.category);
-        setDraftApplied(true);
-      }
+      void fetch("/api/ships/import-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: record,
+      }).then(async (response) => {
+        const result = await response.json() as { ship?: Ship; error?: string };
+        if (!response.ok || !result.ship) throw new Error(result.error || "Your test ship could not be saved. Refresh to retry.");
+        let sameDraft = false;
+        try {
+          sameDraft = window.localStorage.getItem(DRAFT_SHIP_KEY) === record;
+          if (sameDraft) window.localStorage.removeItem(DRAFT_SHIP_KEY);
+        } catch (storageError) {
+          console.error("Could not remove the imported test ship.", storageError);
+          if (!cancelled) setError("Your test ship was saved, but this browser could not clear its local draft.");
+        }
+        if (cancelled) return;
+        const ship = result.ship;
+        setShips((current) => [ship, ...current.filter((item) => item.id !== ship.id && item.shipped_on !== ship.shipped_on)]);
+        if (!initialTodayShip && ship.shipped_on === today) {
+          setBody((current) => current || ship.body);
+          setCategory((current) => current || ship.category);
+        }
+        if (sameDraft) {
+          setDraftShip(null);
+          setDraftApplied(false);
+        }
+        setToast("Your test ship was saved.");
+      }).catch((importError: unknown) => {
+        if (cancelled) return;
+        console.error("Could not import the test ship.", importError);
+        setError(importError instanceof Error ? importError.message : "Your test ship could not be saved. Refresh to retry.");
+      });
     } catch (storageError) {
       console.error("Could not read the test ship.", storageError);
       setError("Your test ship could not be read from browser storage.");
     }
+    return () => { cancelled = true; };
     // The form starts from the server snapshot; do not overwrite later edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -169,10 +206,9 @@ export function Dashboard({
     () => [...ships].sort((a, b) => b.shipped_on.localeCompare(a.shipped_on) || b.created_at.localeCompare(a.created_at)),
     [ships],
   );
-  const stats = useMemo(() => getStreakStats(ships, new Date(), restDays, activeTimeZone), [ships, restDays, activeTimeZone]);
-  const recap = useMemo(() => buildWeeklyRecap(ships, restDays, { endDate: today, timeZone: activeTimeZone, goal }), [ships, restDays, today, activeTimeZone, goal]);
+  const recap = useMemo(() => buildWeeklyRecap(ships, restDays, { endDate: lastCompletedWeekEnd(today), timeZone: activeTimeZone, goal }), [ships, restDays, today, activeTimeZone, goal]);
   const recapComparison = describeRecapComparison(recap);
-  const builderProgress = useMemo(() => getBuilderProgress(ships, stats), [ships, stats]);
+  const builderProgress = useMemo(() => getBuilderProgress(ships), [ships]);
   const existingTodayShip = ships.find((ship) => ship.shipped_on === today);
   const isRestDay = restDays.includes(today);
 
@@ -360,12 +396,15 @@ export function Dashboard({
         <details className="proof-spotlight-card proof-extras-card" data-proof-card>
           <summary>See your weekly recap</summary>
           <div className="mt-3 space-y-2 text-sm text-muted">
-            <p>{recap.total} {recap.total === 1 ? "ship" : "ships"} · {formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>
+            <p>{recapHighlight(recap) ?? "A quiet week is still part of the journey."}</p>
+            {recap.total > 0 && <p>{recap.total} {recap.total === 1 ? "ship" : "ships"} · {formatRecapRange(recap)} · {recap.activeDays} active {recap.activeDays === 1 ? "day" : "days"}</p>}
             {recap.byCategory.length > 0 && <p>{recap.byCategory.map((entry) => `${entry.category} ${entry.count}`).join(" · ")}</p>}
-            {recapComparison && <p>{recapComparison}</p>}
+            {recap.total > 0 && recapComparison && <p>{recapComparison}</p>}
             {goalError ? <p role="alert">{goalError}</p> : recap.goalLine ? <p>{recap.goalLine}</p> : <Link className="text-indigo-200 hover:text-white" href="/settings">Add a goal in Settings</Link>}
+            {recapAnswers.find((answer) => answer.week_start === shiftDate(recap.startDate, -7))?.answer && <p>Last week you planned: {recapAnswers.find((answer) => answer.week_start === shiftDate(recap.startDate, -7))?.answer}</p>}
           </div>
         </details>
+        <RecapAnswer key={recap.startDate} weekStart={recap.startDate} initialAnswer={recapAnswers.find((answer) => answer.week_start === recap.startDate)?.answer ?? ""} loadError={recapAnswersError} />
         {billingNotice && <p className="proof-extras-card proof-spotlight-card" role="status">{billingNotice}</p>}
         {isPro ? <details className="proof-spotlight-card proof-extras-card" data-proof-card><summary>Your progress &amp; insights</summary><div className="mt-4 grid gap-3 md:grid-cols-2"><BuilderProgressCard progress={builderProgress} /><CanopyReportCard ships={ships} progress={builderProgress} today={today} /></div><div className="mt-3 flex flex-wrap gap-4 text-sm"><Link href="/analytics">View analytics ↗</Link>{hasBilling && <Link href="/settings#plan">Manage billing ↗</Link>}</div></details>
           : <div className="proof-spotlight-card proof-extras-card" data-proof-card><h2 className="text-sm font-medium">Proof Pro</h2><p className="mt-2 text-sm text-muted">Feature your projects, create a printable portfolio, and see patterns in your progress.</p><Link className="mt-3 inline-flex text-sm text-indigo-200 hover:text-white" href={hasBilling ? "/settings#plan" : "/pricing"}>{hasBilling ? "Manage billing" : "Pro coming soon"} <ArrowUpRight size={14} /></Link></div>}
@@ -573,6 +612,43 @@ function ProofDashboardHome({
       {toast && <div className="proof-toast" role="status"><Check size={15}/>{toast}</div>}
     </main>
   );
+}
+
+function RecapAnswer({ weekStart, initialAnswer, loadError }: { weekStart: string; initialAnswer: string; loadError: string | null }) {
+  const [answer, setAnswer] = useState(initialAnswer);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/recap/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ weekStart, answer }),
+      });
+      const result = await response.json() as { answer?: string; error?: string };
+      if (!response.ok) throw new Error(result.error || "Your answer could not be saved.");
+      setAnswer(result.answer ?? "");
+      setMessage("Saved privately for your next recap.");
+    } catch (saveError) {
+      setMessage(saveError instanceof Error ? saveError.message : "Your answer could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <form id="weekly-recap-answer" className="proof-spotlight-card proof-extras-card scroll-mt-24" onSubmit={save}>
+    <label className="text-sm font-medium" htmlFor="recap-answer">What are you shipping next?</label>
+    <p className="mt-1 text-xs text-muted">Optional and private. We’ll show this in your next weekly recap.</p>
+    <div className="mt-3 flex gap-2">
+      <input className="min-h-11 min-w-0 flex-1 rounded-control border border-white/[0.08] bg-background px-3 text-sm" id="recap-answer" maxLength={280} onChange={(event) => setAnswer(event.target.value)} value={answer} />
+      <button className="rounded-control border border-white/10 px-4 text-xs disabled:opacity-50" disabled={busy || Boolean(loadError)} type="submit">{busy ? "Saving…" : "Save"}</button>
+    </div>
+    {(loadError || message) && <p className="mt-2 text-xs text-muted" role="status">{loadError || message}</p>}
+  </form>;
 }
 
 function BuilderProgressCard({ progress }: { progress: ReturnType<typeof getBuilderProgress> }) {

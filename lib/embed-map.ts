@@ -23,7 +23,6 @@ export function buildActivityMapSvg(options: {
   shipDates: string[];
   today: string;
   total: number;
-  currentStreak: number;
   profileUrl: string;
   theme: EmbedTheme;
 }): string {
@@ -50,7 +49,7 @@ export function buildActivityMapSvg(options: {
 
   const width = PAD * 2 + WEEKS * (CELL + GAP) - GAP;
   const height = HEADER + PAD / 2 + 7 * (CELL + GAP) - GAP + PAD;
-  const summary = `${options.total} ${options.total === 1 ? "ship" : "ships"} · ${options.currentStreak} day streak`;
+  const summary = `${options.total} ${options.total === 1 ? "ship" : "ships"}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(`@${options.username} on Proof: ${summary}`)}">
 <a href="${escapeXml(options.profileUrl)}" target="_blank">

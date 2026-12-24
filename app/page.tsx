@@ -6,6 +6,8 @@ import { getBillingNotice, hasProAccess, needsBillingPortal, type SubscriptionRe
 import type { Profile, Ship } from "@/lib/types";
 import type { Project } from "@/lib/projects";
 import { getDateKey } from "@/lib/dates";
+import { lastCompletedWeekEnd } from "@/lib/recap";
+import { shiftDate } from "@/lib/streaks";
 
 export default async function HomePage() {
   const { client: supabase, user } = await getViewer();
@@ -51,6 +53,10 @@ export default async function HomePage() {
   const typedSubscription = subscription as SubscriptionRecord | null;
   const isPro = hasProAccess(typedSubscription);
   const timezone = profile.timezone || "UTC";
+  const recapWeek = shiftDate(lastCompletedWeekEnd(getDateKey(new Date(), timezone)), -6);
+  const { data: answers, error: answersError } = await supabase.from("weekly_recap_answers")
+    .select("week_start,answer").eq("user_id", user.id).in("week_start", [recapWeek, shiftDate(recapWeek, -7)]);
+  if (answersError) console.error("Could not load recap answers.", answersError);
   return (
     <AppShell>
       <Dashboard
@@ -58,6 +64,8 @@ export default async function HomePage() {
         profile={{ ...(profile as Profile), is_pro: isPro }}
         goal={reminder?.goal ?? ""}
         goalError={reminderError ? "Your goal could not be loaded. Try refreshing the page." : null}
+        recapAnswers={(answers ?? []) as { week_start: string; answer: string }[]}
+        recapAnswersError={answersError ? "Your recap answers could not be loaded. Try refreshing the page." : null}
         hasBilling={needsBillingPortal(typedSubscription)}
         initialShips={(ships ?? []) as Ship[]}
         initialRestDays={(restDays ?? []).map((restDay) => restDay.rest_on)}

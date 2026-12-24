@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { buildWeeklyRecap, daysBetween, formatRecapEmail, localWeekday } from "@/lib/recap";
+import { buildWeeklyRecap, daysBetween, formatRecapEmail, lastCompletedWeekEnd, localWeekday } from "@/lib/recap";
 import { getDateKey } from "@/lib/dates";
 import { shiftDate } from "@/lib/streaks";
 import { getSiteUrl } from "@/lib/site-url";
@@ -64,12 +64,19 @@ async function sendRecaps(request: Request) {
     }
 
     const recap = buildWeeklyRecap((ships ?? []) as Ship[], (restDays ?? []).map((day) => day.rest_on), {
-      endDate: shiftDate(localDate, -1),
+      endDate: lastCompletedWeekEnd(localDate),
       timeZone,
       now,
       goal: subscriber.goal,
     });
     if (recap.total === 0) continue;
+
+    const { data: previousAnswer, error: answerError } = await admin.from("weekly_recap_answers")
+      .select("answer").eq("user_id", subscriber.user_id).eq("week_start", shiftDate(recap.startDate, -7)).maybeSingle();
+    if (answerError) {
+      console.error("Could not load the previous Proof recap answer.", answerError);
+      continue;
+    }
 
     const { data: authUser, error: authError } = await admin.auth.admin.getUserById(subscriber.user_id);
     const email = authUser?.user?.email;
@@ -78,7 +85,7 @@ async function sendRecaps(request: Request) {
     const unsubscribeUrl = new URL("/api/reminders/unsubscribe", origin);
     unsubscribeUrl.searchParams.set("token", subscriber.unsubscribe_token);
     unsubscribeUrl.searchParams.set("kind", "recap");
-    const message = formatRecapEmail(recap, { app: `${origin}/`, unsubscribe: unsubscribeUrl.toString() });
+    const message = formatRecapEmail(recap, { app: `${origin}/`, unsubscribe: unsubscribeUrl.toString() }, previousAnswer?.answer);
 
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",

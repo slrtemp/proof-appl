@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 import { LandingSpotlight, ScrollSection, useLandingReducedMotion } from "@/components/landing-motion";
-import { ProofTree } from "@/components/proof-tree";
-import { CATEGORIES, type ShipCategory, type Ship } from "@/lib/types";
+import { buildWeeklyRecap, recapHighlight } from "@/lib/recap";
+import { CATEGORIES, type ShipCategory } from "@/lib/types";
 
 const steps = [
   { eyebrow: "01 / Capture", title: "Start with one small thing.", description: "A finished draft. A tricky fix. A new idea. Give the work a place to land, even when it feels unfinished." },
@@ -22,14 +22,16 @@ const exampleFeed = [
   { time: "17:30", category: "Learning", text: "Explored a new approach." },
 ];
 
-export function LandingWalkthrough({ ships }: { ships: Ship[] }) {
+const exampleRecap = buildWeeklyRecap([
+  { shipped_on: "2026-01-05", category: "Code" },
+  { shipped_on: "2026-01-07", category: "Code" },
+  { shipped_on: "2026-01-09", category: "Design" },
+], [], { endDate: "2026-01-10", timeZone: "UTC" });
+
+export function LandingWalkthrough() {
   const [active, setActive] = useState(0);
   const [category, setCategory] = useState<ShipCategory | null>(null);
   const reducedMotion = useLandingReducedMotion();
-  const treeViewportRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: treeViewportRef, offset: ["start end", "end start"] });
-  const treeY = useTransform(scrollYProgress, [0, 1], [12, -12]);
-  const treeRotateX = useTransform(scrollYProgress, [0, 1], [4, -4]);
   const step = steps[active];
   const filteredFeed = category ? exampleFeed.filter((item) => item.category === category) : exampleFeed;
 
@@ -90,13 +92,13 @@ export function LandingWalkthrough({ ships }: { ships: Ship[] }) {
       </ScrollSection>
       <ScrollSection className="landing-feature-reveal">
         <LandingSpotlight className="landing-feature-card landing-feature-tree">
-          <div className="landing-figure-header"><span>FIG 0.1 — LIVING RECORD</span><span className="landing-figure-status"><i aria-hidden="true" />{ships.length} ships logged</span></div>
-          <div className="landing-tree-viewport" ref={treeViewportRef}>
-            <motion.div className="landing-tree-parallax" style={reducedMotion ? undefined : { y: treeY, rotateX: treeRotateX }}>
-              <ProofTree animateLeavesOnView pauseOffscreen ships={ships} />
-            </motion.div>
+          <div className="landing-figure-header"><span>YOUR WEEKLY RECAP</span><span>EXAMPLE</span></div>
+          <div className="mt-8 flex flex-1 flex-col justify-center gap-5">
+            <p className="text-xl font-medium tracking-tight text-zinc-100">{recapHighlight(exampleRecap)}</p>
+            <p className="text-sm text-zinc-400">{exampleRecap.total} ships · {exampleRecap.activeDays} active days</p>
+            <div className="flex flex-wrap gap-2">{exampleRecap.byCategory.map((entry) => <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-300" key={entry.category}>{entry.category} {entry.count}</span>)}</div>
+            <p className="border-t border-white/10 pt-5 text-sm text-zinc-200">What are you shipping next?</p>
           </div>
-          <p className="landing-figure-caption">Illustrative example · Each ship adds a leaf.</p>
         </LandingSpotlight>
       </ScrollSection>
       </div>

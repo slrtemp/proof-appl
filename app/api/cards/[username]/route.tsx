@@ -2,7 +2,6 @@ import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 
 import { getPublicProfile } from "@/lib/profiles";
-import { getStreakStats } from "@/lib/streaks";
 
 export const runtime = "edge";
 
@@ -13,9 +12,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
   const data = await getPublicProfile(username);
   if (!data) return new Response("Public profile not found.", { status: 404 });
 
-  const { profile, ships, restDays } = data;
+  const { profile, ships } = data;
   const profileUrl = new URL(`/${profile.username}`, request.nextUrl.origin).toString();
-  const stats = getStreakStats(ships, new Date(), restDays, profile.timezone || "UTC");
   const latestShip = [...ships].sort((a, b) => b.shipped_on.localeCompare(a.shipped_on) || b.created_at.localeCompare(a.created_at))[0];
   const portrait = format === "portrait";
   const requestedTheme = request.nextUrl.searchParams.get("theme");
@@ -57,8 +55,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
             <span>· {profile.full_name}</span>
           </div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
-            <span style={{ fontSize: portrait ? 106 : 88, fontWeight: 700, letterSpacing: "-8px" }}>{stats.current}</span>
-            <span style={{ fontSize: 28, color: "#8A8A93" }}>day streak</span>
+            <span style={{ fontSize: portrait ? 106 : 88, fontWeight: 700, letterSpacing: "-8px" }}>{ships.length}</span>
+            <span style={{ fontSize: 28, color: "#8A8A93" }}>{ships.length === 1 ? "ship" : "ships"}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", padding: "25px 28px", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 18, backgroundColor: "rgba(17,17,19,0.84)" }}>
             <div style={{ marginBottom: 12, color: "#8A8A93", fontSize: 16, letterSpacing: "2px" }}>LATEST SHIP</div>
@@ -67,7 +65,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 22, color: "#8A8A93", fontSize: 17 }}>
-          <span>{stats.total} ships · {stats.longest} day best streak</span>
+          <span>Small ships add up.</span>
           <span>{removeBranding ? `@${profile.username}` : profileUrl}</span>
         </div>
       </div>

@@ -31,7 +31,7 @@ export function getShipConfirmation(ships: DatedShip[], restDays: string[], toda
 
 export function describeConfirmation(confirmation: ShipConfirmation): string[] {
   const lines: string[] = [];
-  lines.push(confirmation.isFirstShip ? "Your first ship. The streak starts today." : `Current streak: ${plural(confirmation.streak, "day")}.`);
+  if (confirmation.isFirstShip) lines.push("Your first ship. A great place to start.");
   lines.push(`${plural(confirmation.last7Days, "ship")} in the last 7 days.`);
   const difference = confirmation.last7Days - confirmation.previous7Days;
   if (confirmation.previous7Days > 0) {
@@ -54,6 +54,18 @@ export interface WeeklyRecap {
   bestStreak: number;
   previousTotal: number;
   goalLine: string | null;
+}
+
+export function lastCompletedWeekEnd(today: string): string {
+  const weekday = new Date(`${today}T12:00:00.000Z`).getUTCDay();
+  return shiftDate(today, -(weekday + 1));
+}
+
+export function recapHighlight(recap: WeeklyRecap): string | null {
+  const top = recap.byCategory[0];
+  if (!top) return null;
+  const leaders = recap.byCategory.filter((entry) => entry.count === top.count).map((entry) => entry.category);
+  return leaders.length === 1 ? `This week’s highlight: ${top.category}.` : `This week’s highlights: ${leaders.join(" and ")}.`;
 }
 
 // Summarises the seven days ending on endDate (inclusive).
@@ -101,24 +113,30 @@ export function describeRecapComparison(recap: WeeklyRecap): string | null {
   return difference > 0 ? `${difference} more than the week before.` : `${Math.abs(difference)} fewer than the week before.`;
 }
 
-export function formatRecapEmail(recap: WeeklyRecap, links: { app: string; unsubscribe: string }): { subject: string; text: string } {
+export function formatRecapEmail(recap: WeeklyRecap, links: { app: string; unsubscribe: string }, previousAnswer?: string | null): { subject: string; text: string } {
   const comparison = describeRecapComparison(recap);
+  const answerUrl = new URL("/login", links.app);
+  answerUrl.searchParams.set("next", "/#weekly-recap-answer");
   const lines = [
+    recapHighlight(recap) ?? "A quiet week is still part of the journey.",
     `Your Proof week: ${formatRecapRange(recap)}`,
     "",
+    ...(previousAnswer ? [`Last week you planned: ${previousAnswer}`, ""] : []),
     ...(recap.goalLine ? [recap.goalLine, ""] : []),
-    `Ships: ${recap.total}${comparison ? ` (${comparison.replace(/\.$/, "")})` : ""}`,
-    `Days with a ship: ${recap.activeDays} of 7`,
+    ...(recap.total ? [
+      `Ships: ${recap.total}${comparison ? ` (${comparison.replace(/\.$/, "")})` : ""}`,
+      `Days with a ship: ${recap.activeDays} of 7`,
+    ] : []),
     ...(recap.byCategory.length ? ["", "By category:", ...recap.byCategory.map((entry) => `  ${entry.category}: ${entry.count}`)] : []),
-    "",
-    `Current streak: ${plural(recap.currentStreak, "day")} · Best streak: ${plural(recap.bestStreak, "day")}`,
     "",
     `Open Proof: ${links.app}`,
     "",
     "You’re getting this because you turned on the weekly recap in Settings.",
     `Unsubscribe from the weekly recap: ${links.unsubscribe}`,
+    "",
+    `What are you shipping next? ${answerUrl.toString()}`,
   ];
-  return { subject: `Your Proof week: ${plural(recap.total, "ship")}`, text: lines.join("\n") };
+  return { subject: recap.total ? `Your Proof week: ${plural(recap.total, "ship")}` : "Your Proof week", text: lines.join("\n") };
 }
 
 export function localWeekday(now: Date, timeZone: string): number {
