@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Manrope } from "next/font/google";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+
+const manrope = Manrope({ display: "swap", subsets: ["latin"], weight: "800" });
 
 function LandingMark() {
   const id = useId().replace(/:/g, "");
@@ -62,7 +65,7 @@ export function LandingNavigation({ signedIn }: { signedIn: boolean }) {
       <div className="landing-nav-inner">
         <Link href="/" className="landing-wordmark" aria-label="Proof home">
           <LandingMark />
-          <span>proof</span>
+          <span className={manrope.className}>proof</span>
         </Link>
         <nav aria-label="Public navigation" className="landing-nav-links">
           <Link className="landing-nav-about" href="/welcome#about">About</Link>

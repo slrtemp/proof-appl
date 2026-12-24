@@ -48,7 +48,7 @@ export default async function WelcomePage() {
   const { user } = await getViewer();
   return (
     <AppShell marketing landingCta>
-      <main className="landing-page mx-auto w-full max-w-[1180px] px-5 pb-20 sm:px-8 sm:pb-28">
+      <main className="landing-page mx-auto w-full pb-20 sm:pb-28">
         <LandingMobileScrollOptimization />
         <div aria-hidden="true" className="landing-atmosphere">
           <div className="landing-smoke landing-smoke-violet" />
@@ -79,6 +79,7 @@ export default async function WelcomePage() {
             <Link className="landing-hero-badge" href="/pricing">Pro is coming soon <ArrowUpRight aria-hidden="true" size={13} /></Link>
             <p className="landing-eyebrow"><span className="landing-pulse" /> A daily log for builders</p>
             <LandingHeadline />
+            <p className="landing-hero-audience">For students, developers, designers and indie makers.</p>
             <p className="landing-hero-description">Proof is a daily log for everything you ship, not just code, with a visual tree that grows as you go—no streaks, no pressure.</p>
             <div className="landing-hero-actions">
               <div className="landing-primary-wrap">
@@ -95,19 +96,6 @@ export default async function WelcomePage() {
           </ScrollSection>
         </section>
 
-        <div className="landing-builder-strip" aria-label="Built for makers">
-          <span>Built for people who make things</span>
-          <span>Developers</span><span>Designers</span><span>Students</span><span>Indie makers</span><span>Founders</span>
-        </div>
-
-        <ScrollSection className="landing-section">
-          <section className="landing-hero-manifesto" id="about" aria-label="For the work in progress">
-            <p className="landing-eyebrow">For the work in progress</p>
-            <p className="landing-manifesto-title">The big moments matter. <span>So does everything that gets you there.</span></p>
-            <p className="landing-manifesto-audience">For builders who want a record of what they actually shipped.</p>
-          </section>
-        </ScrollSection>
-
         <LandingWalkthrough />
 
         <ScrollSection className="landing-section">
@@ -120,8 +108,8 @@ export default async function WelcomePage() {
               <LandingReveal className="landing-bento-reveal" delay={0.06}>
               <LandingSpotlight className="landing-pillar">
                 <div className="landing-pillar-top"><span>02 / PROFILE</span><kbd>SHARE</kbd></div>
-                <h3>A visual record that grows with you.</h3>
-                <p>Every ship adds a leaf. Share a public profile when you’re ready.</p>
+                <h3>Share your work, your way.</h3>
+                <p>Choose when to share a public profile and let others see what you’ve built.</p>
                 <Link href={user ? "/profile" : "/login"}>Your Proof profile <ArrowUpRight aria-hidden="true" size={14} /></Link>
               </LandingSpotlight>
               </LandingReveal>
